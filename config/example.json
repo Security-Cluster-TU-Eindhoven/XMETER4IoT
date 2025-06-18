@@ -1,0 +1,81 @@
+{
+    "devices": [
+        {
+            "id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": "192.168.1.101",
+                "port": 22,
+                "username": "user",
+                "password": "password123"
+            }
+        },
+        {
+            "id": 2,
+            "connection": {
+                "type": "UART",
+                "path": "/dev/ttyUSB0",
+                "baudrate": 115200
+            }
+        }
+    ],
+    "tests": [
+        {
+            "id": "1",
+            "repetitions": 10,
+            "parameters": [
+                {
+                    "name": "param1",
+                    "type": "string",
+                    "value": "value1"
+                },
+                {
+                    "name": "param2",
+                    "type": "integer",
+                    "start_value": 42,
+                    "step_value": 1,
+                    "stop_value": 69
+                },
+                {
+                    "name": "param3",
+                    "type": "string",
+                    "generator": "my_generator_function_1"
+                }
+            ],
+            "active_devices": [
+                {
+                    "id": 1,
+                    "run_command": "/path/to/command.sh",
+                    "parameters": [
+                        {
+                            "name": "param4",
+                            "type": "float",
+                            "values": [0.1, 0.2, 0.5, 0.8]
+                        }
+                    ],
+                    "hardware_measurements": [
+                        "powertop"
+                    ],
+                    "application_measurements": [
+                        "MyApp.runtime_ssh", "MyApp.throughput"
+                    ]
+                },
+                {
+                    "id": 2,
+                    "run_command": "RUN",
+                    "parameters": [
+                        {
+                            "name": "param4",
+                            "type": "double",
+                            "value": 1.5
+                        }
+                    ],
+                    "hardware_measurements": [],
+                    "application_measurements": [
+                        "MyApp.runtime_uart"
+                    ]
+                }
+            ]
+        }
+    ]
+}

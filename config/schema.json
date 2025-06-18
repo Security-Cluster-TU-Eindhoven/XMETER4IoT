@@ -1,0 +1,145 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$defs": {
+        "device": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer"},
+                "connection": {
+                    "type": "object",
+                    "properties": {
+                        "type": {"type": "string"},
+                        "path": {"type": "string"},
+                        "baudrate": {"type": "integer"},
+                        "host": {"type": "string"},
+                        "port": {"type": "integer"},
+                        "username": {"type": "string"},
+                        "password": {"type": "string"}
+                    },
+                    "required": ["type"]
+                }
+            },
+            "required": ["id", "connection"],
+            "additionalProperties": false
+        },
+
+        "active_device": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "integer"},
+                "run_command": {"type": "string"},
+                "parameters": {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [
+                            {"$ref": "#/$defs/constant_param"},
+                            {"$ref": "#/$defs/array_param"},
+                            {"$ref": "#/$defs/step_param"},
+                            {"$ref": "#/$defs/function_param"}
+                        ]
+                    }
+                },
+                "hardware_measurements": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                },
+                "application_measurements": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                }
+            },
+            "required": ["id", "run_command", "parameters", "hardware_measurements", "application_measurements"],
+            "additionalProperties": false
+        },
+
+        "test": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string"},
+                "repetitions": {"type": "integer", "minimum": 1},
+                "parameters": {
+                    "type": "array",
+                    "items": {
+                        "oneOf": [
+                            {"$ref": "#/$defs/constant_param"},
+                            {"$ref": "#/$defs/array_param"},
+                            {"$ref": "#/$defs/step_param"},
+                            {"$ref": "#/$defs/function_param"}
+                        ]
+                    }
+                },
+                "active_devices": {
+                    "type": "array",
+                    "items": {"$ref": "#/$defs/active_device"}
+                }
+            },
+            "required": ["id", "repetitions", "parameters", "devices"],
+            "additionalProperties": false
+        },
+
+        "constant_param": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string", "enum": ["string", "integer", "float"]},
+                "value": {"type": ["string", "integer", "number"]}
+            },
+            "required": ["name", "type", "value"],
+            "additionalProperties": false
+        },
+
+        "array_param": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string", "enum": ["string", "integer", "float"]},
+                "values": {
+                    "type": "array",
+                    "items": {"type": ["string", "integer", "number"]}
+                }
+            },
+            "required": ["name", "type", "values"],
+            "additionalProperties": false
+        },
+
+        "step_param": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string", "enum": ["integer", "float"]},
+                "start_value": {"type": ["integer", "number"]},
+                "step_value": {"type": ["integer", "number"]},
+                "stop_value": {"type": ["integer", "number"]}
+            },
+            "required": ["name", "type", "start_value", "step_value", "stop_value"],
+            "additionalProperties": false
+        },
+
+        "function_param": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "type": {"type": "string", "enum": ["string"]},
+                "generator": {"type": "string"}
+            },
+            "required": ["name", "type", "generator"],
+            "additionalProperties": false
+        }
+    },
+
+    "type": "object",
+    "properties": {
+        "devices": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/device"},
+            "minItems": 1
+        },
+        "tests": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/test"},
+            "minItems": 1
+        }
+    },
+    "required": ["devices", "tests"],
+    "additionalProperties": false
+}
