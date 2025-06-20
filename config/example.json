@@ -54,10 +54,10 @@
                         }
                     ],
                     "hardware_measurements": [
-                        "powertop"
+                        {"name": "powertop"}
                     ],
                     "application_measurements": [
-                        "MyApp.runtime_ssh", "MyApp.throughput"
+                        {"name": "MyApp.runtime_ssh"}, {"name": "MyApp.throughput"}
                     ]
                 },
                 {
@@ -72,7 +72,7 @@
                     ],
                     "hardware_measurements": [],
                     "application_measurements": [
-                        "MyApp.runtime_uart"
+                        {"name": "MyApp.runtime_uart"}
                     ]
                 }
             ]

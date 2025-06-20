@@ -41,11 +41,11 @@
                 },
                 "hardware_measurements": {
                     "type": "array",
-                    "items": {"type": "string"}
+                    "items": {"type": "object"}
                 },
                 "application_measurements": {
                     "type": "array",
-                    "items": {"type": "string"}
+                    "items": {"type": "object"}
                 }
             },
             "required": ["id", "run_command", "parameters", "hardware_measurements", "application_measurements"],
