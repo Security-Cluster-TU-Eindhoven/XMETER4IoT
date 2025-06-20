@@ -1,0 +1,104 @@
+import os
+import json
+import jsonschema
+
+from test_generator import generate_one_test
+
+#!/usr/bin/env python3
+
+def main():
+    config_filename = select_configuration()
+    experiment_filename = generate_experiments(config_filename)
+
+def select_configuration():
+    """
+    Make the user select a configuration file from the 'config/' directory.
+    The user will be prompted to select a configuration file by number.
+    :return: The selected configuration file name.
+    """
+    # Find all JSON configuration files in the 'config/' directory
+    config_dir = os.path.join(os.path.dirname(__file__), "..", "config")
+    configs = [f for f in os.listdir(config_dir) if f.endswith(".json")]
+
+    if not configs:
+        print("No configuration files found in 'config/' directory.")
+        return
+
+    # Show available configuration files
+    print("Available configuration files:")
+    for idx, cfg in enumerate(configs, 1):
+        print(f"{idx}: {cfg}")
+
+    # Prompt user to select a configuration file
+    while True:
+        try:
+            choice = int(input("Select a configuration file by number: "))
+            if 1 <= choice <= len(configs):
+                selected_config = configs[choice - 1]
+                break
+            else:
+                print("Invalid selection. Try again.")
+        except ValueError:
+            print("Please enter a valid number.")
+
+    # Open the JSON Schema
+    schema_path = os.path.join(os.path.dirname(__file__), "..", "config", "schema.json")
+    config_path = os.path.join(config_dir, selected_config)
+
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+
+    with open(schema_path, "r") as f:
+        schema = json.load(f)
+
+    # Validate the selected configuration file against the schema
+    try:
+        jsonschema.validate(instance=config_data, schema=schema)
+    except jsonschema.ValidationError as e:
+        print(f"Configuration file '{selected_config}' is invalid:\n{e.message}")
+        exit(1)
+
+    return selected_config
+
+def generate_experiments(config_filename):
+    """
+    Generate experiments based on the configuration.
+    This function will read the configuration file and generate experiments accordingly.
+    """
+
+    # Check if the experiment file already exists
+    experiment_path = os.path.join(os.path.dirname(__file__), "..", "config", "experiments", config_filename)
+    if os.path.exists(experiment_path):
+        print(f"Warning: Experiment file '{experiment_path}' already exists.")
+        choice = input("Do you want to continue without updating this file? (y/n): ").strip().lower()
+        if choice == 'y':
+            print("Continuing without updating the experiment file.")
+            return experiment_path
+        else:
+            print("Will not update an existing experiment file. Please remove it manually first.")
+
+    # Load the configuration file
+    config_path = os.path.join(os.path.dirname(__file__), "..", "config", config_filename)
+    with open(config_path, "r") as f:
+        config_data = json.load(f)
+        devices = config_data.get("devices")
+        tests = config_data.get("tests")
+
+    # Generate experiments based on the configuration
+    experiments = []
+    for test in tests:
+        experiments += generate_one_test(devices, test)
+
+    with open(experiment_path, "w") as out_f:
+        # Write the experiments to a file, one line per experiment
+        string = json.dumps(experiments)
+        string = string.replace("\n", "") # Remove newlines for compactness
+        string = string.replace("], [", "],\n[") # Add newlines between experiments
+        string = string.replace("[[", "[\n[") # Add newline at the start
+        string = string.replace("]]", "]\n]") # Add newline at the end
+        out_f.write(string)
+
+    return experiment_path
+
+if __name__ == "__main__":
+    main()
