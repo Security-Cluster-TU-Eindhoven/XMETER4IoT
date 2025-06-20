@@ -73,7 +73,7 @@
                     "items": {"$ref": "#/$defs/active_device"}
                 }
             },
-            "required": ["id", "repetitions", "parameters", "devices"],
+            "required": ["id", "repetitions", "parameters", "active_devices"],
             "additionalProperties": false
         },
 
