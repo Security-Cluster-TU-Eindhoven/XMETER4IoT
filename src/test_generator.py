@@ -1,0 +1,118 @@
+import json
+from itertools import product
+
+from input.input_generator import generate_input
+
+"""
+This file provides various tools to convert the config file provided by the user
+into a fully defined list of experiments that can be run.
+"""
+
+def generate_one_test(devices, test_config):
+    """
+    Generate the experiments for a single test configuration.
+    :param devices: List of devices to run the test on, possibly not all used, in JSON.
+    :param test_config: The configuration for the test, in JSON.
+    :return: A list of fully defined experiments in JSON.
+    """
+
+    # Generate the experiments, each with a different combination of parameter values.
+    parameter_permutations = generate_permutations(generate_parameters(test_config))
+
+    # Determine which devices are active in this test
+    active_device_ids = [device.get('id') for device in test_config.get("active_devices", [])]
+
+    # Repeat this experiment if specified
+    repetitions = test_config.get("repetitions", 1)
+
+    experiments = []
+
+    for permutation in parameter_permutations:
+        # Generate object for each active device
+        experiment = []
+        for device_id in active_device_ids:
+            # Prepare instructions on how to connect to devices
+            connection = get_connection_details(devices, device_id)
+            if connection is None:
+                raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
+            
+            # Assign the general parameters, as well as the parameters specific to this device
+            experiment += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("hardware_measurements"), test_config.get("application_measurements"))]
+
+        for _ in range(repetitions):
+            experiments.append(experiment)
+    return experiments
+
+def generate_parameters(test_config):
+    """
+    Generates a list of lists of each parameter permutation (SingleInput) for this test.
+    """
+    inputs = []
+
+    # Get test-wide parameters
+    global_parameters = test_config.get("parameters", [])
+    for param in global_parameters:
+        inputs += [generate_input(param, None)]
+    
+    # For each device, get the parameters
+    for device in test_config.get("active_devices", []):
+        device_id = device.get('id')
+        
+        # Get the parameters for this device
+        device_parameters = device.get("parameters", [])
+        for param in device_parameters:
+            inputs += [generate_input(param, device_id)]
+
+    all_values = []
+    for input in inputs:
+        all_values += [input.generate_all_values()]
+
+    return all_values
+
+def generate_permutations(inputs):
+    """
+    Generate all permutations of the provided inputs.
+    :param inputs: A list of lists, where each inner list contains the permutations of a
+    single input.
+    :return: A list of sets, where each set is a unique combination of inputs.
+    """
+    if not inputs:
+        return []
+    
+    # Remove empty arrays from inputs
+    inputs = [i for i in inputs if i]
+
+    permutations = []
+    for combination in product(*inputs):
+        permutations.append(set(combination))
+    return permutations
+
+def generate_experiment(connection_config, parameters, device_id, run_command, hardware_measurements, application_measurements):
+    """
+    Generate a single experiment object with the given connection configuration and parameters.
+    :param connection_config: The connection configuration for the device.
+    :param parameters: The parameters for the experiment, in SingleInput. Parameters for other devices may be present.
+    :param device_id: The ID of the device for which this experiment is being generated.
+    :return: A dictionary representing the experiment.
+    """
+
+    parameters_json = []
+    for param in parameters:
+        if param.device == device_id or param.device is None:
+            # Add this parameter to this device
+            parameters_json.append(param.get_json())
+    experiment = {
+        "connection": connection_config,
+        "run_command": run_command,
+        "inputs": parameters_json,
+        "hardware_measurements": hardware_measurements,
+        "application_measurements": application_measurements
+    }
+
+    return experiment
+
+def get_connection_details(devices, device_id):
+    # Get connection details for the device
+    device = next((d for d in devices if d.get('id') == device_id), None)
+    if device and 'connection' in device:
+        return device.get('connection', None)
