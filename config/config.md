@@ -6,7 +6,7 @@ The JSON config file contains at the top level an object with a `devices` array 
 All devices that are used in at least one of the tests must be defined in the `devices` array.
 
 * `device_id`: Unique identifier for the device. This is used to reference the device in the `active_devices` array of a test.
-* `connection`: The connection string to the device. This is used to connect to the device for running the tests. The configuration options depend on the connection type.
+* `connection`: The connection string to the device. This is used to connect to the device for running the tests. The configuration options depend on the connection type. See [ssh.md](../src/connect/ssh.md) and [uart.md](../src/connect/uart.md).
 
 ---
 

@@ -1,0 +1,75 @@
+from .connect import Connect
+from serial import Serial
+import time
+
+class ConnectUART(Connect):
+    def __init__(self, config):
+        if config.get('type').lower() != 'uart':
+            raise ValueError("Invalid connection type. This class can only initialise UART.")
+        self.path = config.get('path')
+        self.baudrate = config.get('baudrate')
+        self.input_command = config.get('input_command')
+        self.output_command = config.get('output_command')
+        self.accept_command = config.get('accept_command')
+        self.cancel_command = config.get('cancel_command')
+
+    def run(self, command):
+        self._connect()
+        self.connection.write(command.encode('utf-8').append(b'\n'))
+        self._wait_for_response([self.accept_command, self.cancel_command])
+        self._disconnect()
+
+    def copy_to(self, data_type, data, is_file):
+        self._connect()
+        raw_data = ""
+        if is_file:
+            with open(data, 'r') as file:
+                raw_data = file.read()
+        else:
+            raw_data = data
+        command = f"{self.input_command} {data_type} {raw_data}"
+        self.connection.write(command.encode('utf-8').append(b'\n'))
+        response = self._wait_for_response([self.accept_command, self.cancel_command])
+        self._disconnect()
+        if self.cancel_command in response:
+            raise Exception("Failed to copy data: Cancelled by device.")
+        
+    def copy_from(self, data_type):
+        self._connect()
+        command = f"{self.output_command} {data_type}"
+        self.connection.write(command.encode('utf-8').append(b'\n'))
+        response = self._wait_for_response([self.accept_command, self.cancel_command])
+        self._disconnect()
+
+        # Take all data before the accept or cancel command
+        for end_marker in [self.accept_command, self.cancel_command]:
+            idx = response.find(end_marker)
+            if idx != -1:
+                return response[:idx]
+        return response
+
+    def _connect(self):
+        try:
+            self.connection = Serial(self.path, self.baudrate, timeout=5)
+        except Exception as e:
+            print(f"Failed to connect to {self.path}: {e}")
+
+    def _disconnect(self):
+        self.connection.close()
+        self.connection = None
+
+    def _wait_for_response(self, possible_responses):
+        """
+        Wait for a specific response from the device.
+        """
+        data = ""
+        while True:
+            if self.connection.in_waiting > 0:
+                response = self.connection.read(self.connection.in_waiting).decode('utf-8')
+                data += response
+                for possible_response in possible_responses:
+                    if possible_response in response:
+                        return data
+            else:
+                time.sleep(0.01) # Sleep 10ms to reduce busy waiting
+                continue

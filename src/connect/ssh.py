@@ -1,0 +1,60 @@
+from .connect import Connect
+
+from paramiko import SSHClient, AutoAddPolicy
+from scp import SCPClient
+import shlex
+import os
+
+class ConnectSSH(Connect):
+    def __init__(self, config):
+        if config.get('type').tolower() != 'ssh':
+            raise ValueError("Invalid connection type. This class can only initialise SSH.")
+        self.host = config.get('host')
+        self.port = config.get('port')
+        self.username = config.get('username')
+        self.password = config.get('password')
+
+    def run(self, command):
+        self.connect()
+        (stdin, stdout, stderr) = self.client.exec_command(command)
+        self.disconnect()
+        return stdout.read().decode('utf-8')
+
+    def copy_to(self, data_type, data, is_file):
+        self.connect()
+        if is_file:
+            # scp the file to the device
+            with SCPClient(self.client.get_transport()) as scp:
+                scp.put(data, f'/tmp/{data_type}.in')
+        else:
+            # Write the data to stdin using echo and an SSH connection
+            command = f'echo {shlex.quote(data)} > /tmp/{data_type}.in'
+            self.client.exec_command(command)
+        self.disconnect()
+
+    def copy_from(self, data_type):
+        self.connect()
+        # Retrieve the
+        with SCPClient(self.client.get_transport()) as scp:
+            scp.get(f'/tmp/{data_type}.out', f'{data_type}.out')
+        self.disconnect()
+        with open(f'{data_type}.out', 'r') as file:
+            output = file.read()
+        os.remove(f'{data_type}.out')
+        return output
+
+    def connect(self):
+        self.client = SSHClient()
+        self.client.set_missing_host_key_policy(AutoAddPolicy())
+        self.client.connect(
+            hostname=self.host,
+            username=self.username,
+            password=self.password,
+            timeout=10,
+            look_for_keys=False,
+            allow_agent=False,
+        )
+    
+    def disconnect(self):
+        self.client.close()
+        self.client = None

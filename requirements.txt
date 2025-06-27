@@ -1,1 +1,5 @@
 jsonschema
+tqdm
+paramiko
+scp
+serial
