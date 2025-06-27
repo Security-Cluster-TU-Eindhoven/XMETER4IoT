@@ -122,7 +122,7 @@
                 "type": {"type": "string", "enum": ["string"]},
                 "generator": {"type": "string"}
             },
-            "required": ["name", "type", "generator"],
+            "required": ["name", "type", "generator", "file"],
             "additionalProperties": false
         }
     },

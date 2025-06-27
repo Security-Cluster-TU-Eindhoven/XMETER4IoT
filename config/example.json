@@ -39,7 +39,8 @@
                 {
                     "name": "param3",
                     "type": "string",
-                    "generator": "my_generator_function_1"
+                    "generator": "my_generator_function_1",
+                    "file": true
                 }
             ],
             "active_devices": [

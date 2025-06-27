@@ -32,6 +32,7 @@ There are several options for defining parameters:
    * `stop_value`: The end value of the sequence.
 * A generator function. Specify a function that generates the required values.
    * `function`: The name of the function to be used for generating the values.
+   * `file`: For large outputs, set this to `true`. This will read the path and transfer the corresponding file, rather than transfer the string of the path.
 
 ### Active_devices object
 * `device_id`: Identifier for the device. As defined in the `devices` object.
