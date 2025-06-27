@@ -20,7 +20,7 @@ def generate_one_test(devices, test_config):
     parameter_permutations = generate_permutations(generate_parameters(test_config))
 
     # Determine which devices are active in this test
-    active_device_ids = [device.get('id') for device in test_config.get("active_devices", [])]
+    active_device_ids = [device.get('device_id') for device in test_config.get("active_devices", [])]
 
     # Repeat this experiment if specified
     repetitions = test_config.get("repetitions", 1)
@@ -56,7 +56,7 @@ def generate_parameters(test_config):
     
     # For each device, get the parameters
     for device in test_config.get("active_devices", []):
-        device_id = device.get('id')
+        device_id = device.get('device_id')
         
         # Get the parameters for this device
         device_parameters = device.get("parameters", [])
@@ -113,6 +113,6 @@ def generate_experiment(connection_config, parameters, device_id, run_command, h
 
 def get_connection_details(devices, device_id):
     # Get connection details for the device
-    device = next((d for d in devices if d.get('id') == device_id), None)
+    device = next((d for d in devices if d.get('device_id') == device_id), None)
     if device and 'connection' in device:
         return device.get('connection', None)

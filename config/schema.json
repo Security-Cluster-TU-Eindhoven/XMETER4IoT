@@ -4,7 +4,7 @@
         "device": {
             "type": "object",
             "properties": {
-                "id": {"type": "integer"},
+                "device_id": {"type": "integer"},
                 "connection": {
                     "type": "object",
                     "properties": {
@@ -26,9 +26,9 @@
         "active_device": {
             "type": "object",
             "properties": {
-                "id": {"type": "integer"},
+                "device_id": {"type": "integer"},
                 "run_command": {"type": "string"},
-                "parameters": {
+                "device_parameters": {
                     "type": "array",
                     "items": {
                         "oneOf": [
@@ -55,9 +55,9 @@
         "test": {
             "type": "object",
             "properties": {
-                "id": {"type": "string"},
+                "test_id": {"type": "string"},
                 "repetitions": {"type": "integer", "minimum": 1},
-                "parameters": {
+                "global_parameters": {
                     "type": "array",
                     "items": {
                         "oneOf": [

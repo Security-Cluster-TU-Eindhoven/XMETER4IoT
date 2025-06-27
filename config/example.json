@@ -1,7 +1,7 @@
 {
     "devices": [
         {
-            "id": 1,
+            "device_id": 1,
             "connection": {
                 "type": "SSH",
                 "host": "192.168.1.101",
@@ -11,7 +11,7 @@
             }
         },
         {
-            "id": 2,
+            "device_id": 2,
             "connection": {
                 "type": "UART",
                 "path": "/dev/ttyUSB0",
@@ -21,9 +21,9 @@
     ],
     "tests": [
         {
-            "id": "1",
+            "test_id": "test_1_client",
             "repetitions": 10,
-            "parameters": [
+            "global_parameters": [
                 {
                     "name": "param1",
                     "type": "string",
@@ -44,9 +44,9 @@
             ],
             "active_devices": [
                 {
-                    "id": 1,
+                    "device_id": 1,
                     "run_command": "/path/to/command.sh",
-                    "parameters": [
+                    "device_parameters": [
                         {
                             "name": "param4",
                             "type": "float",
@@ -61,9 +61,9 @@
                     ]
                 },
                 {
-                    "id": 2,
+                    "device_id": 2,
                     "run_command": "RUN",
-                    "parameters": [
+                    "device_parameters": [
                         {
                             "name": "param4",
                             "type": "float",
