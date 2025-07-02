@@ -2,6 +2,8 @@
 
 The JSON config file contains at the top level an object with a `devices` array and a `tests` array.
 
+See the [example configuration](example.json), showing most options in practice.
+
 ## Devices object
 All devices that are used in at least one of the tests must be defined in the `devices` array.
 
