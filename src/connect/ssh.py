@@ -34,7 +34,7 @@ class ConnectSSH(Connect):
 
     def copy_from(self, data_type):
         self.connect()
-        # Retrieve the
+        # Retrieve the file from the device using SCP
         with SCPClient(self.client.get_transport()) as scp:
             scp.get(f'/tmp/{data_type}.out', f'{data_type}.out')
         self.disconnect()
