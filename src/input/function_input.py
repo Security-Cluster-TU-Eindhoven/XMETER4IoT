@@ -2,12 +2,13 @@ from .input import Input
 from .single_input import SingleInput
 
 class FunctionInput(Input):
-    def __init__(self, name, type, file, device, generator, *args, **kwargs):
-        super().__init__(name, type, file, device, *args, **kwargs)
+    def __init__(self, name, type, file, input_path, device, generator, *args, **kwargs):
+        super().__init__(name, type, file, input_path, device, *args, **kwargs)
         self.generator_name = generator
 
     def generate_all_values(self):
         # TODO: Mapping between generator names and actual generator functions
+        # Produce inputs in the directory input_path
         values = []
 
         permutations = []

@@ -14,8 +14,9 @@ def main():
 
     # Parse configuration
     config_filename = select_configuration(root)
-    experiment_path = generate_experiments(config_filename)
-
+    test_suite_name = os.path.splitext(os.path.basename(config_filename))[0]
+    experiment_path = generate_experiments(config_filename, root, test_suite_name)
+    
 def select_configuration(root):
     """
     Make the user select a configuration file from the 'config/' directory.
@@ -48,7 +49,7 @@ def select_configuration(root):
             print("Please enter a valid number.")
 
     # Open the JSON Schema
-    schema_path = os.path.join(os.path.dirname(__file__), "..", "config", "schema.json")
+    schema_path = os.path.join(root, "config", "schema.json")
     config_path = os.path.join(config_dir, selected_config)
 
     with open(config_path, "r") as f:
@@ -66,7 +67,7 @@ def select_configuration(root):
 
     return selected_config
 
-def generate_experiments(config_filename):
+def generate_experiments(config_filename, root_path, test_suite_name):
     """
     Generate experiments based on the configuration.
     This function will read the configuration file and generate experiments accordingly.
@@ -93,7 +94,8 @@ def generate_experiments(config_filename):
     # Generate experiments based on the configuration
     experiments = []
     for test in tests:
-        experiments += generate_one_test(devices, test)
+        test_input_path = os.path.join(root_path, "files", test_suite_name, "inputs", test.get("test_id"))
+        experiments += generate_one_test(devices, test, test_input_path)
 
     with open(experiment_path, "w") as out_f:
         # Write the experiments to a file, one line per experiment

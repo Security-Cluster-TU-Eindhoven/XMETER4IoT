@@ -4,7 +4,7 @@ from .step_input import StepInput
 from .array_input import ArrayInput
 from .function_input import FunctionInput
 
-def generate_input(input, device=None):
+def generate_input(input, device, input_path):
     """
     Generate an Input object based on the provided input dictionary.
     """
@@ -12,31 +12,35 @@ def generate_input(input, device=None):
         return SingleInput(
             input.get("name"),
             input.get("type"),
-            input.get("file", False),
+            input.get("file"),
             device,
             input["value"])
     elif "step_value" in input:
         return StepInput(
             input.get("name"),
             input.get("type"),
+            False, # Steps can't be strings, so can't point to a file
             device,
-            start_value=input["start_value"],
-            step_value=input["step_value"],
-            stop_value=input["stop_value"]
+            input["start_value"],
+            input["step_value"],
+            input["stop_value"]
         )
     elif "values" in input:
         return ArrayInput(
-            name=input.get("name"),
-            type=input.get("type"),
-            device=device,
-            values=input["values"]
+            input.get("name"),
+            input.get("type"),
+            input.get("file"),
+            device,
+            input["values"]
         )
     elif "generator" in input:
         return FunctionInput(
-            name=input.get("name"),
-            type=input.get("type"),
-            device=device,
-            generator=input["generator"]
+            input.get("name"),
+            input.get("type"),
+            input.get("file"),
+            input_path, # Make suggestion where to generate input files, even though we can handle any path
+            device,
+            input["generator"]
         )
     else:
         raise ValueError("Unknown parameter type: " + str(input))

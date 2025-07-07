@@ -8,18 +8,19 @@ This file provides various tools to convert the config file provided by the user
 into a fully defined list of experiments that can be run.
 """
 
-def generate_one_test(devices, test_config):
+def generate_one_test(devices, test_config, test_input_path):
     """
     Generate the experiments for a single test configuration.
     :param devices: List of devices to run the test on, possibly not all used, in JSON.
     :param test_config: The configuration for the test, in JSON.
+    :param test_input_path: The path to store the input files for this test.
     :return: A list of fully defined experiments in JSON.
     """
 
     test_name = test_config.get("test_id")
 
     # Generate the experiments, each with a different combination of parameter values.
-    parameter_permutations = generate_permutations(generate_parameters(test_config))
+    parameter_permutations = generate_permutations(generate_parameters(test_config, test_input_path))
 
     # Determine which devices are active in this test
     active_device_ids = [device.get('device_id') for device in test_config.get("active_devices", [])]
@@ -56,7 +57,7 @@ def generate_one_test(devices, test_config):
 
     return experiments
 
-def generate_parameters(test_config):
+def generate_parameters(test_config, test_input_path):
     """
     Generates a list of lists of each parameter permutation (SingleInput) for this test.
     """
@@ -65,7 +66,7 @@ def generate_parameters(test_config):
     # Get test-wide parameters
     global_parameters = test_config.get("parameters", [])
     for param in global_parameters:
-        inputs += [generate_input(param, None)]
+        inputs += [generate_input(param, None, test_input_path)]
     
     # For each device, get the parameters
     for device in test_config.get("active_devices", []):
@@ -74,7 +75,7 @@ def generate_parameters(test_config):
         # Get the parameters for this device
         device_parameters = device.get("parameters", [])
         for param in device_parameters:
-            inputs += [generate_input(param, device_id)]
+            inputs += [generate_input(param, device_id, test_input_path)]
 
     all_values = []
     for input in inputs:
