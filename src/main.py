@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import os
 import json
 import jsonschema
@@ -7,17 +9,21 @@ from test_generator import generate_one_test
 #!/usr/bin/env python3
 
 def main():
-    config_filename = select_configuration()
-    experiment_filename = generate_experiments(config_filename)
+    # Program root
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def select_configuration():
+    # Parse configuration
+    config_filename = select_configuration(root)
+    experiment_path = generate_experiments(config_filename)
+
+def select_configuration(root):
     """
     Make the user select a configuration file from the 'config/' directory.
     The user will be prompted to select a configuration file by number.
     :return: The selected configuration file name.
     """
     # Find all JSON configuration files in the 'config/' directory
-    config_dir = os.path.join(os.path.dirname(__file__), "..", "config")
+    config_dir = os.path.join(root, "config")
     configs = [f for f in os.listdir(config_dir) if f.endswith(".json")]
 
     if not configs:
