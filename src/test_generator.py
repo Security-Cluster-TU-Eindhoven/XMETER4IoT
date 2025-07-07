@@ -16,6 +16,8 @@ def generate_one_test(devices, test_config):
     :return: A list of fully defined experiments in JSON.
     """
 
+    test_name = test_config.get("test_id")
+
     # Generate the experiments, each with a different combination of parameter values.
     parameter_permutations = generate_permutations(generate_parameters(test_config))
 
@@ -26,10 +28,11 @@ def generate_one_test(devices, test_config):
     repetitions = test_config.get("repetitions", 1)
 
     experiments = []
+    idx = 1
 
     for permutation in parameter_permutations:
         # Generate object for each active device
-        experiment = []
+        devices = []
         for device_id in active_device_ids:
             # Prepare instructions on how to connect to devices
             connection = get_connection_details(devices, device_id)
@@ -37,10 +40,20 @@ def generate_one_test(devices, test_config):
                 raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
             
             # Assign the general parameters, as well as the parameters specific to this device
-            experiment += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("hardware_measurements"), test_config.get("application_measurements"))]
+            devices += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("hardware_measurements"), test_config.get("application_measurements"))]
+
+        experiment = {
+            "test_id": test_name,
+            "experiment_id": idx,
+            "devices": devices
+        }
 
         for _ in range(repetitions):
+            for exp in experiment:
+                exp["experiment_id"] = idx
             experiments.append(experiment)
+            idx += 1
+
     return experiments
 
 def generate_parameters(test_config):
