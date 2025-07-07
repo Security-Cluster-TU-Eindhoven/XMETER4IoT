@@ -2,8 +2,8 @@ from .input import Input
 from .single_input import SingleInput
 
 class ArrayInput(Input):
-    def __init__(self, name, type, device, values, *args, **kwargs):
-        super().__init__(name, type, device, *args, **kwargs)
+    def __init__(self, name, type, file, device, values, *args, **kwargs):
+        super().__init__(name, type, file, device, *args, **kwargs)
         self.values = values
 
     def generate_all_values(self):
@@ -11,11 +11,11 @@ class ArrayInput(Input):
         for value in self.values:
             permutations.append(SingleInput(
                     value=value,
+                    file=self.file,
                     device=self.device,
                     name=self.name,
                     type=self.type
                 ))
-        
         return permutations
     
     def __str__(self):

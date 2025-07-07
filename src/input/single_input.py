@@ -1,8 +1,8 @@
 from .input import Input
 
 class SingleInput(Input):
-    def __init__(self, name, type, device, value, *args, **kwargs):
-        super().__init__(name, type, device, *args, **kwargs)
+    def __init__(self, name, type, file, device, value, *args, **kwargs):
+        super().__init__(name, type, file, device, *args, **kwargs)
         self.value = value
 
     def generate_all_values(self):
@@ -15,6 +15,7 @@ class SingleInput(Input):
     def get_json(self):
         return {
             "name": self.name,
+            "type": self.type,
             "value": self.value
         }
     

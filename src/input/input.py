@@ -1,5 +1,5 @@
 class Input:
-    def __init__(self, name=None, type=None, device=None):
+    def __init__(self, name=None, type=None, file=False, device=None):
         """
         Initialize the Input object.
         :param name: The name of the input.
@@ -8,6 +8,7 @@ class Input:
         """
         self.name = name
         self.type = type
+        self.file = file
         self.device = device
 
     def generate_all_values(self):

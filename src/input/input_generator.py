@@ -12,6 +12,7 @@ def generate_input(input, device=None):
         return SingleInput(
             input.get("name"),
             input.get("type"),
+            input.get("file", False),
             device,
             input["value"])
     elif "step_value" in input:
