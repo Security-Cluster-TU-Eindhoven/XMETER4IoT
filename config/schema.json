@@ -39,7 +39,7 @@
                     "items": {"type": "object"}
                 }
             },
-            "required": ["id", "run_command", "parameters", "", "measurements"],
+            "required": ["id", "run_command", "parameters", "measurements"],
             "additionalProperties": false
         },
 
