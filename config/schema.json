@@ -14,7 +14,7 @@
                     "additionalProperties": true
                 }
             },
-            "required": ["id", "connection"],
+            "required": ["device_id", "connection"],
             "additionalProperties": false
         },
 
@@ -39,7 +39,7 @@
                     "items": {"type": "object"}
                 }
             },
-            "required": ["id", "run_command", "parameters", "measurements"],
+            "required": ["device_id", "run_command", "device_parameters", "measurements"],
             "additionalProperties": false
         },
 
@@ -64,7 +64,7 @@
                     "items": {"$ref": "#/$defs/active_device"}
                 }
             },
-            "required": ["id", "repetitions", "parameters", "active_devices"],
+            "required": ["test_id", "repetitions", "global_parameters", "active_devices"],
             "additionalProperties": false
         },
 
