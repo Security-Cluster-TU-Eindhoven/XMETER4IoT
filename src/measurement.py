@@ -1,27 +1,14 @@
-hw_measurements = {
+measurements = {
 
 }
 
-appl_measurements = {
-
-}
-
-def create_hw_measurement(config, device):
+def create_measurement(config, device):
     class_name = config.get("name")
-    if class_name not in hw_measurements:
-        raise ValueError(f"Hardware measurement '{class_name}' is not supported.")
+    if class_name not in measurements:
+        raise ValueError(f"Measurement '{class_name}' is not supported.")
     
     # Instantiate the correct subclass with the provided config and device
-    measurement_class = hw_measurements[class_name](config, device)
-    return measurement_class
-    
-def create_appl_measurement(config, device):
-    class_name = config.get("name")
-    if class_name not in appl_measurements:
-        raise ValueError(f"Application measurement '{class_name}' is not supported.")
-    
-    # Instantiate the correct subclass with the provided config and device
-    measurement_class = appl_measurements[class_name](config, device)
+    measurement_class = measurements[class_name](config, device)
     return measurement_class
 
 

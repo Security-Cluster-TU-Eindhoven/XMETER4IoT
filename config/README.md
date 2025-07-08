@@ -40,5 +40,4 @@ There are several options for defining parameters:
 * `device_id`: Identifier for the device. As defined in the `devices` object.
 * `device_parameters`: Array containing the parameters for _only_ this device. The parameters can be defined as described in [parameters](#parameters-object).
 * `run_command`: The command to start the experiment on the device.
-* `hardware_measurements`: An array of objects that define the hardware/system measurements to be taken during the test. Each object has a `name`. And may have more values to configure the measurement.
-* `application_measurements`: An array of objects that define measurements for the specific application under test. Each object has a `name` and may have additional values to configure the measurement.
+* `measurements`: An array of objects that define the measurements to be taken during the test. Each object has a `name`. And may have more values to configure the measurement.

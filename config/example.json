@@ -54,11 +54,8 @@
                             "values": [0.1, 0.2, 0.5, 0.8]
                         }
                     ],
-                    "hardware_measurements": [
-                        {"name": "powertop"}
-                    ],
-                    "application_measurements": [
-                        {"name": "MyApp.runtime_ssh"}, {"name": "MyApp.throughput"}
+                    "measurements": [
+                        {"name": "powertop"}, {"name": "MyApp.runtime_ssh"}, {"name": "MyApp.throughput"}
                     ]
                 },
                 {
@@ -71,8 +68,7 @@
                             "value": 1.5
                         }
                     ],
-                    "hardware_measurements": [],
-                    "application_measurements": [
+                    "measurements": [
                         {"name": "MyApp.runtime_uart"}
                     ]
                 }
