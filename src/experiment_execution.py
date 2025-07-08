@@ -57,4 +57,36 @@ def execute_experiment(config, measurement_path_prefix):
                 # to ensure all measurements are successful.
                 success = False
                 break
-    return
+    
+    # Obtain experiment output
+    output = []
+    for device in config:
+        # Collect outputs from the device
+        output.append(
+            {
+                "connection": device.get("connection"),
+                "run_command": device.get("run_command"),
+                "inputs": device.get("inputs"),
+                "measurements": collect_measurements(measurements, device)
+            }
+        )
+
+    return output
+
+def collect_measurements(measurements, device):
+    """
+    Collects the measurement outputs from the device.
+    :param measurements: The list of measurements to collect.
+    :param device: The device from which to collect the measurements.
+    :return: A list of collected measurement outputs.
+    """
+    output = []
+    for measurement in measurements:
+        # NOTE: This check breaks if we have 2 devices with the same
+        # configuration. This would mean it's the same device, running multiple
+        # applications.
+        if measurement.get_device() == device: 
+            # Get the measurement output from the device
+            output.append(measurement.get_measurement(device))
+
+    return output

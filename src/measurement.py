@@ -21,6 +21,12 @@ class Measurement:
         """
         self._config = config
         self._device = device
+        
+        # Check that config dictionary does not contain the "output" field, as
+        # this is reserved for the measurement output.
+        if "output" in self._config:
+            raise ValueError("The 'output' field is reserved for the measurement " \
+            "output and should not be present in the config dictionary.")
 
     def prepare(self):
         """
@@ -70,6 +76,7 @@ class Measurement:
         by the `get_measurement` method. When the measurement is small (e.g., a number),
         this can simply return the value. When the measurement is big (e.g., a file),
         this should return the path to the file.
-        :return: The measurement output to store in the output file.
+        :return: The measurement output formatted as the _config dictionary, with added
+        field "output".
         """
         raise NotImplementedError("This method should be overridden by subclasses.")
