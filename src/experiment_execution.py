@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 def execute_experiment(config, measurement_path_prefix):
     success = False
+    measurements = []
     while not success:
         # Load inputs
         for device in config:
@@ -15,13 +16,19 @@ def execute_experiment(config, measurement_path_prefix):
             for input in config.get("inputs", []):
                 # Load input data to the device
                 device.copy_to(input.get("type"), input.get("data"), input.get("is_file"))
-
-        # Prepare measurements
+        
+        measurements = []
         for device in config:
             for hw_measurement in config.get("hw_measurements", []):
-                hw_measurement.prepare(device)
+                # Create hardware measurement instance
+                measurements.append(hw_measurement.create_hw_measurement(config, device))
             for appl_measurement in config.get("appl_measurements", []):
-                appl_measurement.prepare(device)
+                # Create application measurement instance
+                measurements.append(appl_measurement.create_appl_measurement(config, device))
+
+        # Prepare measurements
+        for measurement in measurements:
+            measurement.prepare()
             
         # Run experiment
         with ThreadPoolExecutor() as executor:
@@ -33,35 +40,24 @@ def execute_experiment(config, measurement_path_prefix):
                 # for debugging to write this to a file.
 
                 # Possibly run measurements in parallel
-                for hw_measurement in config.get("hw_measurements", []):
-                    futures.append(executor.submit(hw_measurement.during_run, device))
-                for appl_measurement in config.get("appl_measurements", []):
-                    futures.append(executor.submit(appl_measurement.during_run, device))
-            
+                for measurement in measurements:
+                    # Run the measurement during the experiment
+                    futures.append(executor.submit(measurement.during_run))
+
             futures.wait() # Wait for all devices to complete their execution
 
         # Finalize measurements
-        for device in config:
-            for hw_measurement in config.get("hw_measurements", []):
-                hw_measurement.after_run(device)
-            for appl_measurement in config.get("appl_measurements", []):
-                appl_measurement.after_run(device)
+        for measurement in measurements:
+            measurement.after_run()
 
         # Retrieve measurements
         success = True # Assume success unless a measurement fails
-        for device in config:
-            for hw_measurement in config.get("hw_measurements", []):
-                measurement_success = hw_measurement.get_measurement(device, measurement_path_prefix)
-                if not measurement_success:
-                    # If any hardware measurement fails, we will re-run the experiment
-                    # to ensure all measurements are successful.
-                    success = False
-                    break
-            for appl_measurement in config.get("appl_measurements", []):
-                measurement_success = appl_measurement.get_measurement(device, measurement_path_prefix)
-                if not measurement_success:
-                    # If any application measurement fails, we will re-run the experiment
-                    # to ensure all measurements are successful.
-                    success = False
-                    break
+        for measurement in measurements:
+            # Get the measurement output from the device
+            measurement_success = measurement.get_measurement(measurement_path_prefix)
+            if not measurement_success:
+                # If any measurement fails, we will re-run the experiment
+                # to ensure all measurements are successful.
+                success = False
+                break
     return
