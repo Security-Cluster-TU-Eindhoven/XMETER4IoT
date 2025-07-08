@@ -15,7 +15,11 @@
             "connection": {
                 "type": "UART",
                 "path": "/dev/ttyUSB0",
-                "baudrate": 115200
+                "baudrate": 115200,
+                "input_command": "INP",
+                "output_command": "OUT",
+                "accept_command": "OK",
+                "cancel_command": "ERR"
             }
         }
     ],
