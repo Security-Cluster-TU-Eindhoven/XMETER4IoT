@@ -3,10 +3,10 @@
 import os
 import json
 import jsonschema
+from tqdm import tqdm
 
 from test_generator import generate_one_test
-
-#!/usr/bin/env python3
+from experiment_execution import execute_experiment
 
 def main():
     # Program root
@@ -17,6 +17,14 @@ def main():
     test_suite_name = os.path.splitext(os.path.basename(config_filename))[0]
     experiment_path = generate_experiments(config_filename, root, test_suite_name)
     
+    # Extract experiments, run them one by one
+    experiments = load_experiments(experiment_path)
+
+    for experiment in tqdm(experiments):
+        tqdm.write(f"Running experiment: {experiment}")
+        measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment.get("test_id"), experiment.get("experiment_id"))
+        execute_experiment(experiment.get('devices'), measurement_path)
+
 def select_configuration(root):
     """
     Make the user select a configuration file from the 'config/' directory.
@@ -107,6 +115,22 @@ def generate_experiments(config_filename, root_path, test_suite_name):
         out_f.write(string)
 
     return experiment_path
+
+def load_experiments(experiment_path):
+    """
+    Load experiments from the specified file.
+    :param experiment_filename: The name of the experiment file to load.
+    :return: A list of experiments.
+    """
+    if not os.path.exists(experiment_path):
+        print(f"Experiment file '{experiment_path}' does not exist.")
+        return []
+
+    with open(experiment_path, "r") as f:
+        experiments = json.load(f)
+
+    return experiments
+
 
 if __name__ == "__main__":
     main()
