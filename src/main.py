@@ -91,6 +91,7 @@ def generate_experiments(config_filename, root_path, test_suite_name):
             return experiment_path
         else:
             print("Will not update an existing experiment file. Please remove it manually first.")
+            exit(1)
 
     # Load the configuration file
     config_path = os.path.join(os.path.dirname(__file__), "..", "config", config_filename)
