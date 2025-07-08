@@ -41,7 +41,7 @@ def generate_one_test(devices, test_config, test_input_path):
                 raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
             
             # Assign the general parameters, as well as the parameters specific to this device
-            devices += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("hardware_measurements"), test_config.get("application_measurements"))]
+            devices += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("measurements"))]
 
         experiment = {
             "test_id": test_name,
@@ -101,12 +101,14 @@ def generate_permutations(inputs):
         permutations.append(set(combination))
     return permutations
 
-def generate_experiment(connection_config, parameters, device_id, run_command, hardware_measurements, application_measurements):
+def generate_experiment(connection_config, parameters, device_id, run_command, measurements):
     """
     Generate a single experiment object with the given connection configuration and parameters.
     :param connection_config: The connection configuration for the device.
     :param parameters: The parameters for the experiment, in SingleInput. Parameters for other devices may be present.
     :param device_id: The ID of the device for which this experiment is being generated.
+    :param run_command: The command to run the experiment on the device.
+    :param measurements: The measurements to perform during the experiment.
     :return: A dictionary representing the experiment.
     """
 
@@ -119,8 +121,7 @@ def generate_experiment(connection_config, parameters, device_id, run_command, h
         "connection": connection_config,
         "run_command": run_command,
         "inputs": parameters_json,
-        "hardware_measurements": hardware_measurements,
-        "application_measurements": application_measurements
+        "measurements": measurements
     }
 
     return experiment

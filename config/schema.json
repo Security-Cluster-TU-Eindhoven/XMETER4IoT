@@ -34,16 +34,12 @@
                         ]
                     }
                 },
-                "hardware_measurements": {
-                    "type": "array",
-                    "items": {"type": "object"}
-                },
-                "application_measurements": {
+                "measurements": {
                     "type": "array",
                     "items": {"type": "object"}
                 }
             },
-            "required": ["id", "run_command", "parameters", "hardware_measurements", "application_measurements"],
+            "required": ["id", "run_command", "parameters", "", "measurements"],
             "additionalProperties": false
         },
 
