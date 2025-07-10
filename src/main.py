@@ -48,7 +48,7 @@ def select_configuration(root):
 
     if not configs:
         print("No configuration files found in 'config/' directory.")
-        return
+        exit(1)
 
     # Show available configuration files
     print("Available configuration files:")
