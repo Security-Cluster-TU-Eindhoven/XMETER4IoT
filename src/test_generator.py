@@ -63,7 +63,7 @@ def generate_parameters(test_config, test_input_path):
     inputs = []
 
     # Get test-wide parameters
-    global_parameters = test_config.get("parameters", [])
+    global_parameters = test_config.get("global_parameters", [])
     for param in global_parameters:
         inputs += [generate_input(param, None, test_input_path)]
     
@@ -72,7 +72,7 @@ def generate_parameters(test_config, test_input_path):
         device_id = device.get('device_id')
         
         # Get the parameters for this device
-        device_parameters = device.get("parameters", [])
+        device_parameters = device.get("device_parameters", [])
         for param in device_parameters:
             inputs += [generate_input(param, device_id, test_input_path)]
 
