@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import os
+import sys
 import json
 import jsonschema
 from tqdm import tqdm
@@ -12,9 +13,19 @@ def main():
     # Program root
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    # Parse configuration
-    config_filename = select_configuration(root)
-    test_suite_name = os.path.splitext(os.path.basename(config_filename))[0]
+    # Get configuration file
+    if len(sys.argv) > 1:
+        config_filename = os.path.basename(sys.argv[1])
+        if not os.path.exists(os.path.join(root, "config", config_filename)):
+            print(f"Configuration file '{config_filename}' not found in 'config/' directory.")
+            exit(1)
+        validate_config(config_filename, root)
+    else:
+        config_filename = select_configuration(root)
+        validate_config(config_filename, root)
+
+    # Parse the configuration file
+    test_suite_name = os.path.splitext(config_filename)[0]
     experiment_path = generate_experiments(config_filename, root, test_suite_name)
     
     # Extract experiments, run them one by one
@@ -56,9 +67,12 @@ def select_configuration(root):
         except ValueError:
             print("Please enter a valid number.")
 
+    return selected_config
+
+def validate_config(config_filename, root):
     # Open the JSON Schema
     schema_path = os.path.join(root, "config", "schema.json")
-    config_path = os.path.join(config_dir, selected_config)
+    config_path = os.path.join(root, "config", config_filename)
 
     with open(config_path, "r") as f:
         config_data = json.load(f)
@@ -70,10 +84,9 @@ def select_configuration(root):
     try:
         jsonschema.validate(instance=config_data, schema=schema)
     except jsonschema.ValidationError as e:
-        print(f"Configuration file '{selected_config}' is invalid:\n{e.message}")
+        print(f"Configuration file '{config_filename}' is invalid:\n{e.message}")
         exit(1)
 
-    return selected_config
 
 def generate_experiments(config_filename, root_path, test_suite_name):
     """
