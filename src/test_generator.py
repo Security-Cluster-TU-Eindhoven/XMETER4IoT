@@ -50,8 +50,7 @@ def generate_one_test(devices, test_config, test_input_path):
         }
 
         for _ in range(repetitions):
-            for exp in experiment:
-                exp["experiment_id"] = idx
+            experiment["experiment_id"] = idx
             experiments.append(experiment)
             idx += 1
 
