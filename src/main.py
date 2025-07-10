@@ -110,9 +110,10 @@ def generate_experiments(config_filename, root_path, test_suite_name):
         # Write the experiments to a file, one line per experiment
         string = json.dumps(experiments)
         string = string.replace("\n", "") # Remove newlines for compactness
-        string = string.replace("], [", "],\n[") # Add newlines between experiments
-        string = string.replace("[[", "[\n[") # Add newline at the start
-        string = string.replace("]]", "]\n]") # Add newline at the end
+        string = string.replace("{\"test_id\":", "\n{\"test_id\":") # Add newlines between experiments
+        # Add newline before the closing ]
+        if string.endswith("]"):
+            string = string[:-1] + "\n]"
         out_f.write(string)
 
     return experiment_path
