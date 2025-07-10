@@ -33,7 +33,7 @@ def generate_one_test(devices, test_config, test_input_path):
 
     for permutation in parameter_permutations:
         # Generate object for each active device
-        devices = []
+        active_dev_params = []
         for device_id in active_device_ids:
             # Prepare instructions on how to connect to devices
             connection = get_connection_details(devices, device_id)
@@ -41,12 +41,12 @@ def generate_one_test(devices, test_config, test_input_path):
                 raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
             
             # Assign the general parameters, as well as the parameters specific to this device
-            devices += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("measurements"))]
+            active_dev_params += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("measurements"))]
 
         experiment = {
             "test_id": test_name,
             "experiment_id": idx,
-            "devices": devices
+            "devices": active_dev_params
         }
 
         for _ in range(repetitions):
