@@ -34,7 +34,11 @@ def main():
     for experiment in tqdm(experiments):
         tqdm.write(f"Running experiment: {experiment}")
         measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment.get("test_id"), experiment.get("experiment_id"))
-        execute_experiment(experiment.get('devices'), measurement_path)
+        output = execute_experiment(experiment.get('devices'), measurement_path)
+        # Append to this test's output file
+        append_output(os.path.join(root, "files", test_suite_name, "outputs"), experiment.get("test_id"), output)
+        # Append to the test suite's output file
+        append_output(os.path.join(root, "files"), test_suite_name, output)
 
 def select_configuration(root):
     """
@@ -146,6 +150,30 @@ def load_experiments(experiment_path):
 
     return experiments
 
+def append_output(path, test_suite_name, experiment_output):
+    output_file = os.path.join(path, f"{test_suite_name}.json")
+    if os.path.exists(output_file):
+        with open(output_file, "r") as f:
+            try:
+                data = json.load(f)
+                if not isinstance(data, list):
+                    data = []
+            except json.JSONDecodeError:
+                data = []
+    else:
+        data = []
+
+    data.append(experiment_output)
+
+    with open(output_file, "w") as f:
+        string = json.dumps(data)
+        # Write the experiments to a file, one line per experiment
+        string = string.replace("\n", "") # Remove newlines for compactness
+        string = string.replace("{\"test_id\":", "\n{\"test_id\":") # Add newlines between experiments
+        # Add newline before the closing ]
+        if string.endswith("]"):
+            string = string[:-1] + "\n]"
+        output_file.write(string)
 
 if __name__ == "__main__":
     main()
