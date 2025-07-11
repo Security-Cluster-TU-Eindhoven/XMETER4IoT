@@ -54,6 +54,8 @@ def select_configuration(root):
     # Find all JSON configuration files in the 'config/' directory
     config_dir = os.path.join(root, "config")
     configs = [f for f in os.listdir(config_dir) if f.endswith(".json")]
+    # Remove 'schema.json' from the list of configs if present
+    configs = [f for f in configs if f != "schema.json"]
 
     if not configs:
         print("No configuration files found in 'config/' directory.")
