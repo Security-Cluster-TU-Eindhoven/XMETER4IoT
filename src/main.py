@@ -35,10 +35,15 @@ def main():
         tqdm.write(f"Running experiment: {experiment.get('test_id')} ({experiment.get('experiment_id')})")
         measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment.get("test_id"), str(experiment.get("experiment_id")))
         output = execute_experiment(experiment.get('devices'), measurement_path)
+        experiment_result = {
+            "test_id": experiment.get("test_id"),
+            "experiment_id": experiment.get("experiment_id"),
+            "devices": output
+        }
         # Append to this test's output file
-        append_output(os.path.join(root, "files", test_suite_name, "outputs"), experiment.get("test_id"), output)
+        append_output(os.path.join(root, "files", test_suite_name, "outputs"), experiment.get("test_id"), experiment_result)
         # Append to the test suite's output file
-        append_output(os.path.join(root, "files"), test_suite_name, output)
+        append_output(os.path.join(root, "files"), test_suite_name, experiment_result)
 
 def select_configuration(root):
     """
@@ -166,6 +171,10 @@ def append_output(path, test_suite_name, experiment_output):
 
     data.append(experiment_output)
 
+    # Ensure the directory exists
+    os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    
+    # Write the data to the output file
     with open(output_file, "w") as f:
         string = json.dumps(data)
         # Write the experiments to a file, one line per experiment
@@ -174,7 +183,7 @@ def append_output(path, test_suite_name, experiment_output):
         # Add newline before the closing ]
         if string.endswith("]"):
             string = string[:-1] + "\n]"
-        output_file.write(string)
+        f.write(string)
 
 if __name__ == "__main__":
     main()
