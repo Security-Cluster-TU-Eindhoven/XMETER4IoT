@@ -32,8 +32,8 @@ def main():
     experiments = load_experiments(experiment_path)
 
     for experiment in tqdm(experiments):
-        tqdm.write(f"Running experiment: {experiment}")
-        measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment.get("test_id"), experiment.get("experiment_id"))
+        tqdm.write(f"Running experiment: {experiment.get('test_id')} ({experiment.get('experiment_id')})")
+        measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment.get("test_id"), str(experiment.get("experiment_id")))
         output = execute_experiment(experiment.get('devices'), measurement_path)
         # Append to this test's output file
         append_output(os.path.join(root, "files", test_suite_name, "outputs"), experiment.get("test_id"), output)
