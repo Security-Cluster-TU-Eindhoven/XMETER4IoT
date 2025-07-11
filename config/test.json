@@ -4,14 +4,20 @@
             "device_id": 1,
             "connection": {
                 "type": "SSH",
-                "host": ""
+                "host": "localhost",
+                "port": 1022,
+                "username": "serveruser",
+                "password": "password"
             }
         },
         {
             "device_id": 2,
             "connection": {
                 "type": "SSH",
-                "host": ""
+                "host": "localhost",
+                "port": 2022,
+                "username": "clientuser",
+                "password": "password"
             }
         }
     ],
