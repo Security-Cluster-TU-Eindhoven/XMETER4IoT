@@ -1,7 +1,7 @@
 from measurement import Measurement
 
 
-def generate_messages():
+def generate_messages(input_path):
     # Note: normally it would make sense to generate these message dynamically.
     messages = [ 
         'Get off your shirts and wait for further instructions!',
@@ -13,11 +13,13 @@ def generate_messages():
 
     # Write them to file
     import os
-    path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../files'))
+
+    if not os.path.exists(input_path):
+        os.makedirs(input_path)
 
     inputs = []
-    for message, i in messages:
-        filename = os.path.join(path, f'message_{i}.txt')
+    for i, message in enumerate(messages):
+        filename = os.path.join(input_path, f'message_{i}.txt')
         with open(filename, 'a') as f:
             f.write(message + '\n')
         inputs.append(filename)
