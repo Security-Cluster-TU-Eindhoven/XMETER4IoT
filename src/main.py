@@ -78,6 +78,7 @@ def validate_config(config_filename, root):
     schema_path = os.path.join(root, "config", "schema.json")
     config_path = os.path.join(root, "config", config_filename)
 
+    print(f"Validating '{config_path}' against schema '{schema_path}'...")
     with open(config_path, "r") as f:
         config_data = json.load(f)
 
