@@ -4,7 +4,7 @@ This file provides various tools to execute a list of experiments.
 
 from concurrent.futures import ThreadPoolExecutor
 
-from connect.connect import create_connection
+from connect.create_connection import create_connection
 
 def execute_experiment(config, measurement_path_prefix):
     success = False
