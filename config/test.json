@@ -1,0 +1,99 @@
+{
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": ""
+            }
+        },
+        {
+            "device_id": 2,
+            "connection": {
+                "type": "SSH",
+                "host": ""
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "depth_test",
+            "repetitions": 2,
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "python3 -m flask run --host=0.0.0.0 --port=8000",
+                    "device_parameters": [],
+                    "hardware_measurements": [],
+                    "application_measurements": []
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "python3 client.py",
+                    "device_parameters": [
+                        {
+                            "name": "depth",
+                            "type": "integer",
+                            "start_value": 1,
+                            "step_value": 1,
+                            "stop_value": 10
+                        },
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "value": "123abc"
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "value": "Hello, world!"
+                        }
+                    ],
+                    "hardware_measurements": [],
+                    "application_measurements": []
+                }
+            ]
+        },
+        {
+            "test_id": "message_test",
+            "repetitions": 2,
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "python3 -m flask run --host=0.0.0.0 --port=8000",
+                    "device_parameters": [],
+                    "hardware_measurements": [],
+                    "application_measurements": []
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "python3 client.py",
+                    "device_parameters": [
+                        {
+                            "name": "depth",
+                            "type": "integer",
+                            "value": 1
+                        },
+                        {
+                            "name": "key",
+                            "type": "string",
+                            "value": "Hello, world!"
+                        },
+                        {
+                            "name": "message",
+                            "type": "string",
+                            "generator": "",
+                            "file": true
+                        }
+                    ],
+                    "hardware_measurements": [],
+                    "application_measurements": []
+                }
+            ]
+        },
+
+    ]
+}
+
