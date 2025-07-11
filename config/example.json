@@ -31,7 +31,7 @@
                     "device_id": 1,
                     "run_command": "python3 -m flask run --host=0.0.0.0 --port=8000",
                     "device_parameters": [],
-                    "measurements": []
+                    "measurements": ["ExampleApp.time_measurement"]
                 },
                 {
                     "device_id": 2,
@@ -55,7 +55,7 @@
                             "value": "Hello, world!"
                         }
                     ],
-                    "measurements": []
+                    "measurements": ["ExampleApp.time_measurement"]
                 }
             ]
         },
@@ -68,7 +68,7 @@
                     "device_id": 1,
                     "run_command": "python3 -m flask run --host=0.0.0.0 --port=8000",
                     "device_parameters": [],
-                    "measurements": []
+                    "measurements": ["ExampleApp.time_measurement"]
                 },
                 {
                     "device_id": 2,
@@ -91,7 +91,7 @@
                             "file": true
                         }
                     ],
-                    "measurements": []
+                    "measurements": ["ExampleApp.time_measurement"]
                 }
             ]
         }
