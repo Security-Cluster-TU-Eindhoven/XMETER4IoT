@@ -2,4 +2,4 @@ jsonschema
 tqdm
 paramiko
 scp
-serial
+pyserial
