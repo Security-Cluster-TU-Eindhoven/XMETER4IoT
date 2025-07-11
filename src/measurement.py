@@ -1,19 +1,3 @@
-# from modules.generic.powertop import PowerTopMeasurement
-from modules.application.example_app import MeasureTime as example_app_time
-
-measurements = {
-    "ExampleApp.time_measurement": example_app_time,
-    # "powertop": PowerTopMeasurement
-}
-
-def create_measurement(config, device):
-    class_name = config.get("name")
-    if class_name not in measurements:
-        raise ValueError(f"Measurement '{class_name}' is not supported.")
-    
-    # Instantiate the correct subclass with the provided config and device
-    measurement_class = measurements[class_name](config, device)
-    return measurement_class
 class Measurement:
     def __init__(self, config, device):
         """
