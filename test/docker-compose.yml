@@ -1,0 +1,21 @@
+services:
+  client:
+    build: ./client
+    container_name: client
+    depends_on:
+      - server
+    networks:
+      mynet:
+    command: tail -f /dev/null # Keep the container running, waiting for commands from the test framework
+
+  server:
+    build: ./server
+    container_name: server
+    networks:
+      mynet:
+        #ipv4_address: 172.12.0.10
+    command: tail -f /dev/null # Keep the container running, waiting for commands from the test framework
+
+networks:
+  mynet:
+    driver: bridge
