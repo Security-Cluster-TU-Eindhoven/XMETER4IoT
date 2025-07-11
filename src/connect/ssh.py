@@ -7,7 +7,7 @@ import os
 
 class ConnectSSH(Connect):
     def __init__(self, config):
-        if config.get('type').tolower() != 'ssh':
+        if config.get('type').lower() != 'ssh':
             raise ValueError("Invalid connection type. This class can only initialise SSH.")
         self.host = config.get('host')
         self.port = config.get('port')
