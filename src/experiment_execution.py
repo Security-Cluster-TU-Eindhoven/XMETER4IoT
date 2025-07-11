@@ -25,7 +25,7 @@ def execute_experiment(config, measurement_path_prefix):
         
         measurements = []
         for device in config:
-            for measurement in config.get("measurements", []):
+            for measurement in device.get("measurements"):
                 # Create hardware measurement instance
                 measurements.append(measurement.create_measurement(config, device.get("connect")))
 
@@ -38,7 +38,7 @@ def execute_experiment(config, measurement_path_prefix):
             futures = []
             for device in config:
                 # Run the experiment command on the device
-                futures.append(executor.submit(device.get("connect").run, config.get("experiment_command", "")))
+                futures.append(executor.submit(device.get("connect").run, device.get("run_command", "")))
                 # TODO: Any output printed by the device is ignored. It can be useful
                 # for debugging to write this to a file.
 

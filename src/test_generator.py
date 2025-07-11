@@ -40,8 +40,10 @@ def generate_one_test(devices, test_config, test_input_path):
             if connection is None:
                 raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
             
+            run_command = get_device_by_id(test_config.get("active_devices"), device_id).get("run_command")
+            measurements = get_device_by_id(test_config.get("active_devices"), device_id).get("measurements", [])
             # Assign the general parameters, as well as the parameters specific to this device
-            active_dev_params += [generate_experiment(connection, permutation, device_id, test_config.get("run_command"), test_config.get("measurements"))]
+            active_dev_params += [generate_experiment(connection, permutation, device_id, run_command, measurements)]
 
         experiment = {
             "test_id": test_name,
@@ -130,3 +132,14 @@ def get_connection_details(devices, device_id):
     device = next((d for d in devices if d.get('device_id') == device_id), None)
     if device and 'connection' in device:
         return device.get('connection', None)
+
+def get_device_by_id(devices, device_id):
+    """
+    Get a device by its ID from the list of devices.
+    :param devices: List of devices in JSON.
+    :param device_id: The ID of the device to find.
+    :return: The device object if found, None otherwise.
+    """
+    for device in devices:
+        if device.get('device_id') == device_id:
+            return device
