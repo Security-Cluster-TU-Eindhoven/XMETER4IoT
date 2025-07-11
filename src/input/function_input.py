@@ -1,7 +1,10 @@
 from .input import Input
 from .single_input import SingleInput
 
+from modules.application.example_app import generate_messages as example_app_generate_messages
+
 input_functions = {
+    "ExampleApp.generate_inputs": example_app_generate_messages,
 }
 class FunctionInput(Input):
     def __init__(self, name, type, file, input_path, device, generator, *args, **kwargs):

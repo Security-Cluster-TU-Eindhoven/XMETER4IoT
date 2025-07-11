@@ -1,0 +1,12 @@
+services:
+  client:
+    build: ./client
+    container_name: client
+    ports:
+      - "2022:22"
+
+  server:
+    build: ./server
+    container_name: server
+    ports:
+      - "1022:22"
