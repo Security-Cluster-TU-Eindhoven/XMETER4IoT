@@ -51,7 +51,7 @@ def generate_one_test(devices, test_config, test_input_path):
 
         for _ in range(repetitions):
             experiment["experiment_id"] = idx
-            experiments.append(experiment)
+            experiments.append(experiment.copy())
             idx += 1
 
     return experiments
