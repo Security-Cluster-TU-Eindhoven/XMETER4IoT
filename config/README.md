@@ -41,3 +41,94 @@ There are several options for defining parameters:
 * `device_parameters`: Array containing the parameters for _only_ this device. The parameters can be defined as described in [parameters](#parameters-object).
 * `run_command`: The command to start the experiment on the device.
 * `measurements`: An array of objects that define the measurements to be taken during the test. Each object has a `name`. And may have more values to configure the measurement.
+
+---
+
+## Example configuration
+
+This example configuration highlights most of the different features available in configurations
+
+```json
+{
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": "192.168.1.101",
+                "port": 22,
+                "username": "user",
+                "password": "password123"
+            }
+        },
+        {
+            "device_id": 2,
+            "connection": {
+                "type": "UART",
+                "path": "/dev/ttyUSB0",
+                "baudrate": 115200,
+                "input_command": "INP",
+                "output_command": "OUT",
+                "accept_command": "OK",
+                "cancel_command": "ERR"
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "test_1_client",
+            "repetitions": 10,
+            "global_parameters": [
+                {
+                    "name": "param1",
+                    "type": "string",
+                    "value": "value1"
+                },
+                {
+                    "name": "param2",
+                    "type": "integer",
+                    "start_value": 42,
+                    "step_value": 1,
+                    "stop_value": 69
+                },
+                {
+                    "name": "param3",
+                    "type": "string",
+                    "generator": "my_generator_function_1",
+                    "file": true
+                }
+            ],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "/path/to/command.sh",
+                    "device_parameters": [
+                        {
+                            "name": "param4",
+                            "type": "float",
+                            "values": [0.1, 0.2, 0.5, 0.8]
+                        }
+                    ],
+                    "measurements": [
+                        {"name": "powertop"}, {"name": "MyApp.runtime_ssh"}, {"name": "MyApp.throughput"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "RUN",
+                    "device_parameters": [
+                        {
+                            "name": "param4",
+                            "type": "float",
+                            "value": 1.5
+                        }
+                    ],
+                    "measurements": [
+                        {"name": "MyApp.runtime_uart"}
+                    ]
+                }
+            ]
+        }
+    ]
+}
+```
