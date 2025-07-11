@@ -1,7 +1,7 @@
-from modules.generic.powertop import PowerTopMeasurement
+# from modules.generic.powertop import PowerTopMeasurement
 
 measurements = {
-    "powertop": PowerTopMeasurement
+    # "powertop": PowerTopMeasurement
 }
 
 def create_measurement(config, device):
