@@ -4,24 +4,30 @@ This file provides various tools to execute a list of experiments.
 
 from concurrent.futures import ThreadPoolExecutor
 
+from connect.connect import create_connection
+
 def execute_experiment(config, measurement_path_prefix):
     success = False
     measurements = []
     while not success:
+        # Configure devices
+        for device in config:
+            device["connect"] = create_connection(device.get("connection"))
+
         # Load inputs
         for device in config:
             # We are loading the inputs sequentially. It could be parallelized by
             # loading multiple devices (but one input per device) at the same time.
             # However, the complexity does not seem worth it at this point.
-            for input in config.get("inputs", []):
+            for input in device.get("inputs", []):
                 # Load input data to the device
-                device.copy_to(input.get("type"), input.get("data"), input.get("is_file"))
+                device.get("connect").copy_to(input.get("type"), input.get("data"), input.get("is_file"))
         
         measurements = []
         for device in config:
             for measurement in config.get("measurements", []):
                 # Create hardware measurement instance
-                measurements.append(measurement.create_measurement(config, device))
+                measurements.append(measurement.create_measurement(config, device.get("connect")))
 
         # Prepare measurements
         for measurement in measurements:
@@ -32,7 +38,7 @@ def execute_experiment(config, measurement_path_prefix):
             futures = []
             for device in config:
                 # Run the experiment command on the device
-                futures.append(executor.submit(device.run, config.get("experiment_command", "")))
+                futures.append(executor.submit(device.get("connect").run, config.get("experiment_command", "")))
                 # TODO: Any output printed by the device is ignored. It can be useful
                 # for debugging to write this to a file.
 
