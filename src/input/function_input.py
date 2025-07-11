@@ -13,7 +13,6 @@ class FunctionInput(Input):
         self.input_path = input_path
 
     def generate_all_values(self):
-        print(f"Generating inputs for {self.name} using {self.generator_name}()")
         values = input_functions.get(self.generator_name)(self.input_path)
 
         permutations = []
