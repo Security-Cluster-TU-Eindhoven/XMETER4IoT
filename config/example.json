@@ -87,7 +87,7 @@
                         {
                             "name": "message",
                             "type": "string",
-                            "generator": "",
+                            "generator": "ExampleApp.generate_inputs",
                             "file": true
                         }
                     ],
