@@ -48,6 +48,7 @@ class ConnectSSH(Connect):
         self.client.set_missing_host_key_policy(AutoAddPolicy())
         self.client.connect(
             hostname=self.host,
+            port=self.port,
             username=self.username,
             password=self.password,
             timeout=10,
