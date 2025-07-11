@@ -1,5 +1,7 @@
-measurements = {
+from modules.generic.powertop import PowerTopMeasurement
 
+measurements = {
+    "powertop": PowerTopMeasurement
 }
 
 def create_measurement(config, device):
@@ -10,8 +12,6 @@ def create_measurement(config, device):
     # Instantiate the correct subclass with the provided config and device
     measurement_class = measurements[class_name](config, device)
     return measurement_class
-
-
 class Measurement:
     def __init__(self, config, device):
         """

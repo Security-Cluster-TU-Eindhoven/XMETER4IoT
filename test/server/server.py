@@ -17,8 +17,18 @@ def health():
 
 @app.route('/sign', methods=['POST'])
 def sign():
+    # Check if timing is enabled
+    record_time = False
+    try:
+        with open("/tmp/time_enable.in", "r") as f:
+            if f.read().strip() == "1":
+                record_time = True
+    except FileNotFoundError:
+        pass
+
     # Record start time
-    start_time = time.time()
+    if record_time:
+        start_time = time.time()
 
     # Extract POST request
     content = request.get_json()
@@ -37,10 +47,11 @@ def sign():
     message = jsonify({"signature": signature_b64})
 
     # Measure end time and compute duration
-    end_time = time.time()
-    computation_time = end_time - start_time
+    if record_time:
+        end_time = time.time()
+        computation_time = end_time - start_time
 
-    with open("/tmp/time.out", "a") as f:
-        f.write(f"{computation_time}\n")
+        with open("/tmp/time.out", "a") as f:
+            f.write(f"{computation_time}\n")
 
     return message

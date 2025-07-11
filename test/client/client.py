@@ -34,6 +34,19 @@ while True:
         print("Waiting for server...")
     time.sleep(1)
 
+# Check if timing is enabled
+record_time = False
+try:
+    with open("/tmp/time_enable.in", "r") as f:
+        if f.read().strip() == "1":
+            record_time = True
+except FileNotFoundError:
+    pass
+
+if record_time:
+    # Record start time
+    start_time = time.time()
+
 # Let the server compute the HMAC recursively `depth` times
 data = message
 for _ in range(depth_int):
@@ -49,6 +62,18 @@ for _ in range(depth_int):
     except Exception as e:
         print(f"Failed to contact server: {e}")
         break
+
+if record_time:
+    # Measure end time and compute duration
+    end_time = time.time()
+    computation_time = end_time - start_time
+
+    # Write the computation time to a file
+    try:
+        with open("/tmp/time.out", "a") as f:
+            f.write(f"{computation_time}\n")
+    except Exception as e:
+        print(f"Failed to write time output: {e}")
 
 # Write the final output to a file
 output_file = '/tmp/output.out'
