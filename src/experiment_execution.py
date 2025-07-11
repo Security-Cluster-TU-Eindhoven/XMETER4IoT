@@ -2,7 +2,7 @@
 This file provides various tools to execute a list of experiments.
 """
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 
 from connect.create_connection import create_connection
 
@@ -47,7 +47,7 @@ def execute_experiment(config, measurement_path_prefix):
                     # Run the measurement during the experiment
                     futures.append(executor.submit(measurement.during_run))
 
-            futures.wait() # Wait for all devices to complete their execution
+            wait(futures) # Wait for all devices to complete their execution
 
         # Finalize measurements
         for measurement in measurements:
