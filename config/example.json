@@ -29,7 +29,7 @@
             "active_devices": [
                 {
                     "device_id": 1,
-                    "run_command": "python3 -m flask run --host=0.0.0.0 --port=8000",
+                    "run_command": "python3 -m flask --app server run --host=0.0.0.0 --port=8000",
                     "device_parameters": [],
                     "measurements": [{"name": "ExampleApp.time_measurement"}]
                 },
@@ -53,6 +53,11 @@
                             "name": "message",
                             "type": "string",
                             "value": "Hello, world!"
+                        },
+                        {
+                            "name": "server_ip",
+                            "type": "string",
+                            "value": "server"
                         }
                     ],
                     "measurements": [{"name": "ExampleApp.time_measurement"}]
@@ -66,7 +71,7 @@
             "active_devices": [
                 {
                     "device_id": 1,
-                    "run_command": "python3 -m flask run --host=0.0.0.0 --port=8000",
+                    "run_command": "python3 -m flask --app server run --host=0.0.0.0 --port=8000",
                     "device_parameters": [],
                     "measurements": [{"name": "ExampleApp.time_measurement"}]
                 },
