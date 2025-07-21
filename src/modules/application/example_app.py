@@ -27,22 +27,38 @@ def generate_messages(input_path):
     return inputs
 
 class MeasureTime(Measurement):
-    def prepare(self, device):
+    def prepare(self):
         # Enable the measurement of server time by setting a config option.
-        device.copy_to('time_enable', '1', is_file=False)
+        self._device.copy_to('time_enable', '1', is_file=False)
         return
 
-    def during_run(self, device):
+    def during_run(self):
         # Nothing to do.
         return
 
-    def after_run(self, device):
+    def after_run(self):
         # Nothing to do, built into the server.
         return
 
-    def get_measurement(self, device):
-        # Retrieve the time measurement from the device.
-        time = device.copy_from('time')
-        # Turn off the time measurement again.
-        device.copy_to('time.conf', '0', is_file=False)
-        return time
+    def get_measurement(self, output_path):
+        try:
+            # Retrieve the time measurement from the device.
+            self._time = self._device.copy_from('time')
+            # Turn off the time measurement again.
+            self._device.copy_to('time.conf', '0', is_file=False)
+            return True
+        except Exception as e:
+            print(f"Error retrieving time measurement: {e}")
+            return False
+
+    def get_clean_output(self):
+        """
+        Returns the time measurement as a string.
+        :return: The time measurement as a string.
+        """
+        if hasattr(self, '_time'):
+            output = self._config.copy()
+            output['output'] = self._time.strip()
+            return output
+        else:
+            raise ValueError("Measurement has not been performed yet. Call get_measurement first.")

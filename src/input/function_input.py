@@ -6,6 +6,7 @@ from modules.application.example_app import generate_messages as example_app_gen
 input_functions = {
     "ExampleApp.generate_inputs": example_app_generate_messages,
 }
+
 class FunctionInput(Input):
     def __init__(self, name, type, file, input_path, device, generator, *args, **kwargs):
         super().__init__(name, type, file, device, *args, **kwargs)

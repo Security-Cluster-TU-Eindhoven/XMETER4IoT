@@ -70,10 +70,13 @@ if record_time:
 
     # Write the computation time to a file
     try:
-        with open("/tmp/time.out", "a") as f:
+        with open("/tmp/time.out", "w") as f:
             f.write(f"{computation_time}\n")
     except Exception as e:
         print(f"Failed to write time output: {e}")
+
+# Signal the server to stop
+requests.post(f'http://{server_ip}:8000/stop')
 
 # Write the final output to a file
 output_file = '/tmp/output.out'

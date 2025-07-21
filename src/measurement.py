@@ -1,17 +1,3 @@
-# from modules.generic.powertop import PowerTopMeasurement
-
-measurements = {
-    # "powertop": PowerTopMeasurement
-}
-
-def create_measurement(config, device):
-    class_name = config.get("name")
-    if class_name not in measurements:
-        raise ValueError(f"Measurement '{class_name}' is not supported.")
-    
-    # Instantiate the correct subclass with the provided config and device
-    measurement_class = measurements[class_name](config, device)
-    return measurement_class
 class Measurement:
     def __init__(self, config, device):
         """
@@ -80,3 +66,6 @@ class Measurement:
         field "output".
         """
         raise NotImplementedError("This method should be overridden by subclasses.")
+    
+    def get_device(self):
+        return self._device

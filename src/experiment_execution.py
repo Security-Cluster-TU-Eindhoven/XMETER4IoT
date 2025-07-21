@@ -5,6 +5,7 @@ This file provides various tools to execute a list of experiments.
 from concurrent.futures import ALL_COMPLETED, ThreadPoolExecutor, wait
 
 from connect.create_connection import create_connection
+from create_measurement import create_measurement
 
 def execute_experiment(config, measurement_path_prefix):
     success = False
@@ -27,7 +28,7 @@ def execute_experiment(config, measurement_path_prefix):
         for device in config:
             for measurement in device.get("measurements"):
                 # Create hardware measurement instance
-                measurements.append(create_measurement(config, device.get("connect")))
+                measurements.append(create_measurement(measurement, device.get("connect")))
 
         # Prepare measurements
         for measurement in measurements:
@@ -89,9 +90,9 @@ def collect_measurements(measurements, device):
     for measurement in measurements:
         # NOTE: This check breaks if we have 2 devices with the same
         # configuration. This would mean it's the same device, running multiple
-        # applications.
-        if measurement.get_device() == device: 
+        # applications: shouldn't be a problem.
+        if measurement.get_device() == device.get("connect"):
             # Get the measurement output from the device
-            output.append(measurement.get_measurement(device))
+            output.append(measurement.get_clean_output())
 
     return output
