@@ -27,7 +27,7 @@ def execute_experiment(config, measurement_path_prefix):
         for device in config:
             for measurement in device.get("measurements"):
                 # Create hardware measurement instance
-                measurements.append(measurement.create_measurement(config, device.get("connect")))
+                measurements.append(create_measurement(config, device.get("connect")))
 
         # Prepare measurements
         for measurement in measurements:
