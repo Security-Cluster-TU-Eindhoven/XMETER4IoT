@@ -21,7 +21,7 @@ def execute_experiment(config, measurement_path_prefix):
             # However, the complexity does not seem worth it at this point.
             for input in device.get("inputs", []):
                 # Load input data to the device
-                device.get("connect").copy_to(input.get("type"), input.get("data"), input.get("is_file"))
+                device.get("connect").copy_to(input.get("name"), input.get("value"), input.get("is_file"))
         
         measurements = []
         for device in config:
