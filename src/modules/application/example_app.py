@@ -27,22 +27,22 @@ def generate_messages(input_path):
     return inputs
 
 class MeasureTime(Measurement):
-    def prepare(self, device):
+    def prepare(self):
         # Enable the measurement of server time by setting a config option.
-        device.copy_to('time_enable', '1', is_file=False)
+        self._device.copy_to('time_enable', '1', is_file=False)
         return
 
-    def during_run(self, device):
+    def during_run(self):
         # Nothing to do.
         return
 
-    def after_run(self, device):
+    def after_run(self):
         # Nothing to do, built into the server.
         return
 
-    def get_measurement(self, device):
+    def get_measurement(self, output_path):
         # Retrieve the time measurement from the device.
-        time = device.copy_from('time')
+        time = self._device.copy_from('time')
         # Turn off the time measurement again.
-        device.copy_to('time.conf', '0', is_file=False)
+        self._device.copy_to('time.conf', '0', is_file=False)
         return time
