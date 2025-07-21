@@ -4,6 +4,7 @@ from paramiko import SSHClient, AutoAddPolicy
 from scp import SCPClient
 import shlex
 import os
+import time
 
 class ConnectSSH(Connect):
     def __init__(self, config):
@@ -17,6 +18,9 @@ class ConnectSSH(Connect):
     def run(self, command):
         self.connect()
         (stdin, stdout, stderr) = self.client.exec_command(command)
+        while not stdout.channel.exit_status_ready():
+            # Wait for the command to finish
+            time.sleep(0.1)
         self.disconnect()
         return stdout.read().decode('utf-8')
 
