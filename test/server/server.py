@@ -4,6 +4,8 @@ import hmac
 import hashlib
 import base64
 import time
+import os
+import signal
 
 app = Flask(__name__)
 
@@ -14,6 +16,11 @@ def index():
 @app.route('/health', methods=['GET'])
 def health():
     return jsonify({"status": "healthy"}), 200
+
+@app.route('/stop', methods=['POST'])
+def stop():
+    os.kill(os.getpid(), signal.SIGINT)
+    return jsonify({"message": "Server is shutting down..."}), 200
 
 @app.route('/sign', methods=['POST'])
 def sign():

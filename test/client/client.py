@@ -75,6 +75,9 @@ if record_time:
     except Exception as e:
         print(f"Failed to write time output: {e}")
 
+# Signal the server to stop
+requests.post(f'http://{server_ip}:8000/stop')
+
 # Write the final output to a file
 output_file = '/tmp/output.out'
 try:
