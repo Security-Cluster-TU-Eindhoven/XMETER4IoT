@@ -28,7 +28,7 @@ class ConnectSSH(Connect):
                 scp.put(data, f'/tmp/{data_type}.in')
         else:
             # Write the data to stdin using echo and an SSH connection
-            command = f'echo {shlex.quote(data)} > /tmp/{data_type}.in'
+            command = f'echo {shlex.quote(str(data))} > /tmp/{data_type}.in'
             self.client.exec_command(command)
         self.disconnect()
 
