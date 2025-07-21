@@ -58,7 +58,7 @@ def sign():
         end_time = time.time()
         computation_time = end_time - start_time
 
-        with open("/tmp/time.out", "a") as f:
+        with open("/tmp/time.out", "w") as f:
             f.write(f"{computation_time}\n")
 
     return message

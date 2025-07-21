@@ -70,7 +70,7 @@ if record_time:
 
     # Write the computation time to a file
     try:
-        with open("/tmp/time.out", "a") as f:
+        with open("/tmp/time.out", "w") as f:
             f.write(f"{computation_time}\n")
     except Exception as e:
         print(f"Failed to write time output: {e}")
