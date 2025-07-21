@@ -41,8 +41,24 @@ class MeasureTime(Measurement):
         return
 
     def get_measurement(self, output_path):
-        # Retrieve the time measurement from the device.
-        time = self._device.copy_from('time')
-        # Turn off the time measurement again.
-        self._device.copy_to('time.conf', '0', is_file=False)
-        return time
+        try:
+            # Retrieve the time measurement from the device.
+            self._time = self._device.copy_from('time')
+            # Turn off the time measurement again.
+            self._device.copy_to('time.conf', '0', is_file=False)
+            return True
+        except Exception as e:
+            print(f"Error retrieving time measurement: {e}")
+            return False
+
+    def get_clean_output(self):
+        """
+        Returns the time measurement as a string.
+        :return: The time measurement as a string.
+        """
+        if hasattr(self, '_time'):
+            output = self._config.copy()
+            output['output'] = self._time.strip()
+            return output
+        else:
+            raise ValueError("Measurement has not been performed yet. Call get_measurement first.")
