@@ -73,17 +73,18 @@ def execute_experiment(config, measurement_path_prefix):
                 "connection": device.get("connection"),
                 "run_command": device.get("run_command"),
                 "inputs": device.get("inputs"),
-                "measurements": collect_measurements(measurements, device)
+                "measurements": collect_measurements(measurements, device, measurement_path_prefix)
             }
         )
 
     return output
 
-def collect_measurements(measurements, device):
+def collect_measurements(measurements, device, output_path):
     """
     Collects the measurement outputs from the device.
     :param measurements: The list of measurements to collect.
     :param device: The device from which to collect the measurements.
+    :param output_path: The path to the directory where the measurement outputs are stored.
     :return: A list of collected measurement outputs.
     """
     output = []
@@ -93,6 +94,6 @@ def collect_measurements(measurements, device):
         # applications: shouldn't be a problem.
         if measurement.get_device() == device.get("connect"):
             # Get the measurement output from the device
-            output.append(measurement.get_clean_output())
+            output.append(measurement.get_clean_output(output_path))
 
     return output

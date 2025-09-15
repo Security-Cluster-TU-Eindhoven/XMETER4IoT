@@ -51,19 +51,22 @@ class Measurement:
         If the measurement is big (e.g., a file), it should be stored on the
         filesystem of the test framework and the output of this function should
         be a path to the measurement output.
-        :param output_path: The path where the measurement output should be stored.
+        :param output_path: The path to the directory where the measurement output 
+        should be stored.
         :return: True iff the measurement was successful and the output was stored.
         If the measurement failed, the measurement will be retried with the same
         inputs.
         """
         raise NotImplementedError("This method should be overridden by subclasses.")
     
-    def get_clean_output(self):
+    def get_clean_output(self, output_path):
         """
         Returns the value to store in the output file, extracted from the file stored
         by the `get_measurement` method. When the measurement is small (e.g., a number),
         this can simply return the value. When the measurement is big (e.g., a file),
         this should return the path to the file.
+        :param output_path: The path to the directory where the measurement output 
+        was previously stored.
         :return: The measurement output formatted as the _config dictionary, with added
         field "output".
         """
