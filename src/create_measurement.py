@@ -6,11 +6,11 @@ measurements = {
     # "powertop": PowerTopMeasurement
 }
 
-def create_measurement(config, device):
+def create_measurement(config, device, run_command):
     class_name = config.get("name")
     if class_name not in measurements:
         raise ValueError(f"Measurement '{class_name}' is not supported.")
     
     # Instantiate the correct subclass with the provided config and device
-    measurement_class = measurements[class_name](config, device)
+    measurement_class = measurements[class_name](config, device, run_command)
     return measurement_class
