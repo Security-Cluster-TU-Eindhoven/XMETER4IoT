@@ -1,10 +1,12 @@
+import csv
+
 from ..Measurement import Measurement
 
 class PowerTopMeasurement(Measurement):
     def __init__(self, config, device):
         super().__init__(config, device)
 
-        self._duration = self.config.get("duration")  # Duration in seconds
+        self._duration = self.config["duration"]  # Duration in seconds
 
     def prepare(self):
         pass
@@ -25,12 +27,41 @@ class PowerTopMeasurement(Measurement):
         if len(powertop_csv.strip()) == 0:
             return False
 
-        with open(f"{output_path}powertop.measurement.out", "w") as f:
+        # Save the CSV output to file
+        with open(f"{output_path}/powertop.measurement.csv", "w") as f:
             f.write(powertop_csv)
 
         return True
 
     def get_clean_output(self, output_path):
         results = self._config.copy()
-        results["output_file"] = output_path + "/powertop.measurement.out"
+        results["csv_file"] = output_path + "/powertop.measurement.csv"
+        results["power_watts"] = self._parse_csv_power(results["csv_file"])
         return results
+
+    def _parse_csv_power(self, csv_file):
+        total_watts = 0.0
+
+        with open(csv_file, "r") as f:
+            reader = csv.reader(f, delimiter=';')
+            rows = list(reader)
+
+        # Identify the section with software power consumption
+        begin = rows.index([' *  *  *   Overview of Software Power Consumers   *  *  *'])
+        end = rows.index([' *  *  *   Device Power Report   *  *  *'])
+        power_data = rows[begin + 3:end - 4]
+
+        for row in power_data:
+            if len(row) < 8:
+                continue
+            if self._run_command in row[6]:  # Check for our process
+                value, unit = row[7].split()
+                value = float(value)
+                if unit == "mW":
+                    value *= 0.001
+                elif unit == "uW":
+                    value *= 0.000001
+                # If unit is W, keep as is
+                total_watts += value
+
+        return total_watts
