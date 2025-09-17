@@ -2,27 +2,35 @@ from ..Measurement import Measurement
 
 class PowerTopMeasurement(Measurement):
     def __init__(self, config, device):
-        super.__init__(config, device)
-        
-    def prepare(self, device):
+        super().__init__(config, device)
+
+        self._duration = self.config.get("duration")  # Duration in seconds
+
+    def prepare(self):
         pass
     
-    def during_run(self, device):
+    def during_run(self):
+        self._device.run(f"sudo powertop --csv=/tmp/powertop.measurement.out -t {self._duration}")
         pass
     
-    def after_run(self, device):
+    def after_run(self):
+        # Wait until powertop is no longer running
+        self._device.run("while [ \"$(pgrep powertop)\" ]; do sleep 1; done")
         pass
     
-    def get_measurement(self, device):
-        pass
+    def get_measurement(self, output_path):
+        powertop_csv = self._device.copy_from("powertop.measurement")
 
-    # def startMeasurement(self, device):
-    #     """ TODO: Figure out what part of this code is actual powertop, and what is running the experiment. """
+        # In some cases powertop might not have produced any output, redo the measurement
+        if len(powertop_csv.strip()) == 0:
+            return False
 
-    #     # Run powertop and save results directly to a CSV file
-    #     niceness = self.config.get("misc", {}).get("niceness", -20)
-    #     return f"cd {self.executable_path} && {self.run_command} & nice -n {niceness} sudo powertop --csv={self.log_path} -t 10"
+        with open(f"{output_path}powertop.measurement.out", "w") as f:
+            f.write(powertop_csv)
 
-    # def retrieveMeasurement(self):
-    #     # Return the path to the CSV file
-    #     return self.log_path
+        return True
+
+    def get_clean_output(self, output_path):
+        results = self._config.copy()
+        results["output_file"] = output_path + "/powertop.measurement.out"
+        return results

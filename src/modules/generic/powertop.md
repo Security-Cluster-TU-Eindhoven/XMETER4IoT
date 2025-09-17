@@ -12,8 +12,8 @@ Enables power usage estimations for Unix systems, using the [powertop](https://g
 ```json
 {
     "name": "powertop",
-    "executable_under_test": "experiment",
-    "output_file": "/tmp/powertop_output.txt",
-    "local_dir": "./out/powertop/"
+    "duration": 30
 }
 ```
+
+**NOTE:** Choosing the right `duration` is critical. A duration that is too short will not record the entire program. On the other hand, each experiment will need to wait for the powertop time to expire before continuing.
