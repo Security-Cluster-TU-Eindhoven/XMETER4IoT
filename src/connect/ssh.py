@@ -16,16 +16,16 @@ class ConnectSSH(Connect):
         self.password = config.get('password')
 
     def run(self, command):
-        self.connect()
+        self._connect()
         (stdin, stdout, stderr) = self.client.exec_command(command)
         while not stdout.channel.exit_status_ready():
             # Wait for the command to finish
             time.sleep(0.1)
-        self.disconnect()
+        self._disconnect()
         return stdout.read().decode('utf-8')
 
     def copy_to(self, data_type, data, is_file):
-        self.connect()
+        self._connect()
         if is_file:
             # scp the file to the device
             with SCPClient(self.client.get_transport()) as scp:
@@ -34,20 +34,20 @@ class ConnectSSH(Connect):
             # Write the data to stdin using echo and an SSH connection
             command = f'echo {shlex.quote(str(data))} > /tmp/{data_type}.in'
             self.client.exec_command(command)
-        self.disconnect()
+        self._disconnect()
 
     def copy_from(self, data_type):
-        self.connect()
+        self._connect()
         # Retrieve the file from the device using SCP
         with SCPClient(self.client.get_transport()) as scp:
             scp.get(f'/tmp/{data_type}.out', f'{data_type}.out')
-        self.disconnect()
+        self._disconnect()
         with open(f'{data_type}.out', 'r') as file:
             output = file.read()
         os.remove(f'{data_type}.out')
         return output
 
-    def connect(self):
+    def _connect(self):
         self.client = SSHClient()
         self.client.set_missing_host_key_policy(AutoAddPolicy())
         self.client.connect(
@@ -60,6 +60,6 @@ class ConnectSSH(Connect):
             allow_agent=False,
         )
     
-    def disconnect(self):
+    def _disconnect(self):
         self.client.close()
         self.client = None
