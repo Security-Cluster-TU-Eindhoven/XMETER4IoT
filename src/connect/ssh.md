@@ -10,4 +10,4 @@ The SSH Connection requires the following connection details in the config file:
 Input values for the program are stored in `/tmp`. The file is `<name>.in`. The program will need to read these files.
 
 ## Outputs/meausrements
-Measurements should be stored in `/tmp`, with the name `<name>.out`.
+Measurements should be stored in `/tmp`, and can be retrieved by filename.
