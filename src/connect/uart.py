@@ -19,7 +19,7 @@ class ConnectUART(Connect):
         self._wait_for_response([self.accept_command, self.cancel_command])
         self._disconnect()
 
-    def copy_to(self, data_type, data, is_file):
+    def copy_to(self, data_key, data, is_file):
         self._connect()
         raw_data = ""
         if is_file:
@@ -27,16 +27,16 @@ class ConnectUART(Connect):
                 raw_data = file.read()
         else:
             raw_data = data
-        command = f"{self.input_command} {data_type} {raw_data}"
+        command = f"{self.input_command} {data_key} {raw_data}"
         self.connection.write(command.encode('utf-8').append(b'\n'))
         response = self._wait_for_response([self.accept_command, self.cancel_command])
         self._disconnect()
         if self.cancel_command in response:
             raise Exception("Failed to copy data: Cancelled by device.")
         
-    def copy_from(self, data_type):
+    def copy_from(self, data_key):
         self._connect()
-        command = f"{self.output_command} {data_type}"
+        command = f"{self.output_command} {data_key}"
         self.connection.write(command.encode('utf-8').append(b'\n'))
         response = self._wait_for_response([self.accept_command, self.cancel_command])
         self._disconnect()

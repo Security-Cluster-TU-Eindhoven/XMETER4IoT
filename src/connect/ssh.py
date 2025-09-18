@@ -24,27 +24,27 @@ class ConnectSSH(Connect):
         self._disconnect()
         return stdout.read().decode('utf-8')
 
-    def copy_to(self, data_type, data, is_file):
+    def copy_to(self, data_key, data, is_file):
         self._connect()
         if is_file:
             # scp the file to the device
             with SCPClient(self.client.get_transport()) as scp:
-                scp.put(data, f'/tmp/{data_type}.in')
+                scp.put(data, f'/tmp/{data_key}')
         else:
             # Write the data to stdin using echo and an SSH connection
-            command = f'echo {shlex.quote(str(data))} > /tmp/{data_type}.in'
+            command = f'echo {shlex.quote(str(data))} > /tmp/{data_key}'
             self.client.exec_command(command)
         self._disconnect()
 
-    def copy_from(self, data_type):
+    def copy_from(self, data_key):
         self._connect()
         # Retrieve the file from the device using SCP
         with SCPClient(self.client.get_transport()) as scp:
-            scp.get(f'/tmp/{data_type}.out', f'{data_type}.out')
+            scp.get(f'/tmp/{data_key}', f'{data_key}')
         self._disconnect()
-        with open(f'{data_type}.out', 'r') as file:
+        with open(f'{data_key}', 'r') as file:
             output = file.read()
-        os.remove(f'{data_type}.out')
+        os.remove(f'{data_key}')
         return output
 
     def _connect(self):
