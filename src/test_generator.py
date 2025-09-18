@@ -17,13 +17,13 @@ def generate_one_test(devices, test_config, test_input_path):
     :return: A list of fully defined experiments in JSON.
     """
 
-    test_name = test_config.get("test_id")
+    test_name = test_config["test_id"]
 
     # Generate the experiments, each with a different combination of parameter values.
     parameter_permutations = generate_permutations(generate_parameters(test_config, test_input_path))
 
     # Determine which devices are active in this test
-    active_device_ids = [device.get('device_id') for device in test_config.get("active_devices", [])]
+    active_device_ids = [device['device_id'] for device in test_config.get("active_devices", [])]
 
     # Repeat this experiment if specified
     repetitions = test_config.get("repetitions", 1)
@@ -40,7 +40,7 @@ def generate_one_test(devices, test_config, test_input_path):
             if connection is None:
                 raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
             
-            run_command = get_device_by_id(test_config.get("active_devices"), device_id).get("run_command")
+            run_command = get_device_by_id(test_config.get("active_devices"), device_id)["run_command"]
             measurements = get_device_by_id(test_config.get("active_devices"), device_id).get("measurements", [])
             # Assign the general parameters, as well as the parameters specific to this device
             active_dev_params += [generate_experiment(connection, permutation, device_id, run_command, measurements)]
@@ -71,7 +71,7 @@ def generate_parameters(test_config, test_input_path):
     
     # For each device, get the parameters
     for device in test_config.get("active_devices", []):
-        device_id = device.get('device_id')
+        device_id = device["device_id"]
         
         # Get the parameters for this device
         device_parameters = device.get("device_parameters", [])
@@ -129,9 +129,9 @@ def generate_experiment(connection_config, parameters, device_id, run_command, m
 
 def get_connection_details(devices, device_id):
     # Get connection details for the device
-    device = next((d for d in devices if d.get('device_id') == device_id), None)
+    device = next((d for d in devices if d["device_id"] == device_id), None)
     if device and 'connection' in device:
-        return device.get('connection', None)
+        return device["connection"]
 
 def get_device_by_id(devices, device_id):
     """
@@ -141,5 +141,5 @@ def get_device_by_id(devices, device_id):
     :return: The device object if found, None otherwise.
     """
     for device in devices:
-        if device.get('device_id') == device_id:
+        if device["device_id"] == device_id:
             return device

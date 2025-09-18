@@ -4,14 +4,14 @@ import time
 
 class ConnectUART(Connect):
     def __init__(self, config):
-        if config.get('type').lower() != 'uart':
+        if config['type'].lower() != 'uart':
             raise ValueError("Invalid connection type. This class can only initialise UART.")
-        self.path = config.get('path')
-        self.baudrate = config.get('baudrate')
-        self.input_command = config.get('input_command')
-        self.output_command = config.get('output_command')
-        self.accept_command = config.get('accept_command')
-        self.cancel_command = config.get('cancel_command')
+        self.path = config['path']
+        self.baudrate = config['baudrate']
+        self.input_command = config['input_command']
+        self.output_command = config['output_command']
+        self.accept_command = config['accept_command']
+        self.cancel_command = config['cancel_command']
 
     def run(self, command):
         self._connect()

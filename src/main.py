@@ -32,16 +32,16 @@ def main():
     experiments = load_experiments(experiment_path)
 
     for experiment in tqdm(experiments):
-        tqdm.write(f"Running experiment: {experiment.get('test_id')} ({experiment.get('experiment_id')})")
-        measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment.get("test_id"), str(experiment.get("experiment_id")))
-        output = execute_experiment(experiment.get('devices'), measurement_path)
+        tqdm.write(f"Running experiment: {experiment["test_id"]} ({experiment["experiment_id"]})")
+        measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment["test_id"], str(experiment["experiment_id"]))
+        output = execute_experiment(experiment["devices"], measurement_path)
         experiment_result = {
-            "test_id": experiment.get("test_id"),
-            "experiment_id": experiment.get("experiment_id"),
+            "test_id": experiment["test_id"],
+            "experiment_id": experiment["experiment_id"],
             "devices": output
         }
         # Append to this test's output file
-        append_output(os.path.join(root, "files", test_suite_name, "outputs"), experiment.get("test_id"), experiment_result)
+        append_output(os.path.join(root, "files", test_suite_name, "outputs"), experiment["test_id"], experiment_result)
         # Append to the test suite's output file
         append_output(os.path.join(root, "files"), test_suite_name, experiment_result)
 
@@ -122,13 +122,13 @@ def generate_experiments(config_filename, root_path, test_suite_name):
     config_path = os.path.join(os.path.dirname(__file__), "..", "config", config_filename)
     with open(config_path, "r") as f:
         config_data = json.load(f)
-        devices = config_data.get("devices")
-        tests = config_data.get("tests")
+    devices = config_data["devices"]
+    tests = config_data["tests"]
 
     # Generate experiments based on the configuration
     experiments = []
     for test in tests:
-        test_input_path = os.path.join(root_path, "files", test_suite_name, "inputs", test.get("test_id"))
+        test_input_path = os.path.join(root_path, "files", test_suite_name, "inputs", test["test_id"])
         experiments += generate_one_test(devices, test, test_input_path)
 
     with open(experiment_path, "w") as out_f:

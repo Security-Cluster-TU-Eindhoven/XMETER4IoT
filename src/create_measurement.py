@@ -7,7 +7,7 @@ measurements = {
 }
 
 def create_measurement(config, device, run_command):
-    class_name = config.get("name")
+    class_name = config["name"]
     if class_name not in measurements:
         raise ValueError(f"Measurement '{class_name}' is not supported.")
     

@@ -8,12 +8,12 @@ import time
 
 class ConnectSSH(Connect):
     def __init__(self, config):
-        if config.get('type').lower() != 'ssh':
+        if config['type'].lower() != 'ssh':
             raise ValueError("Invalid connection type. This class can only initialise SSH.")
-        self.host = config.get('host')
-        self.port = config.get('port')
-        self.username = config.get('username')
-        self.password = config.get('password')
+        self.host = config['host']
+        self.port = config['port']
+        self.username = config['username']
+        self.password = config['password']
 
     def run(self, command):
         self._connect()

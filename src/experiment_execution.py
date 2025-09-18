@@ -13,7 +13,7 @@ def execute_experiment(config, measurement_path_prefix):
     while not success:
         # Configure devices
         for device in config:
-            device["connect"] = create_connection(device.get("connection"))
+            device["connect"] = create_connection(device["connection"])
 
         # Load inputs
         for device in config:
@@ -22,13 +22,13 @@ def execute_experiment(config, measurement_path_prefix):
             # However, the complexity does not seem worth it at this point.
             for input in device.get("inputs", []):
                 # Load input data to the device
-                device.get("connect").copy_to(input.get("name"), input.get("value"), input.get("is_file"))
+                device["connect"].copy_to(input["name"], input["value"], input["is_file"])
         
         measurements = []
         for device in config:
-            for measurement in device.get("measurements"):
+            for measurement in device["measurements"]:
                 # Create hardware measurement instance
-                measurements.append(create_measurement(measurement, device.get("connect"), device.get("run_command")))
+                measurements.append(create_measurement(measurement, device["connect"], device["run_command"]))
 
         # Prepare measurements
         for measurement in measurements:
@@ -39,7 +39,7 @@ def execute_experiment(config, measurement_path_prefix):
             futures = []
             for device in config:
                 # Run the experiment command on the device
-                futures.append(executor.submit(device.get("connect").run, device.get("run_command", "")))
+                futures.append(executor.submit(device["connect"].run, device.get("run_command", "")))
                 # TODO: Any output printed by the device is ignored. It can be useful
                 # for debugging to write this to a file.
 
@@ -79,9 +79,9 @@ def execute_experiment(config, measurement_path_prefix):
         # Collect outputs from the device
         output.append(
             {
-                "connection": device.get("connection"),
-                "run_command": device.get("run_command"),
-                "inputs": device.get("inputs"),
+                "connection": device["connection"],
+                "run_command": device["run_command"],
+                "inputs": device["inputs"],
                 "measurements": collect_measurements(measurements, device, measurement_path_prefix)
             }
         )
@@ -101,7 +101,7 @@ def collect_measurements(measurements, device, output_path):
         # NOTE: This check breaks if we have 2 devices with the same
         # configuration. This would mean it's the same device, running multiple
         # applications: shouldn't be a problem.
-        if measurement.get_device() == device.get("connect"):
+        if measurement.get_device() == device["connect"]:
             # Get the measurement output from the device
             output.append(measurement.get_clean_output(output_path))
 

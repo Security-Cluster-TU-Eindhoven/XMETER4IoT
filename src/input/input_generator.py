@@ -10,15 +10,15 @@ def generate_input(input, device, input_path):
     """
     if "value" in input:
         return SingleInput(
-            input.get("name"),
-            input.get("type"),
-            input.get("file"),
+            input["name"],
+            input["type"],
+            input["file"],
             device,
             input["value"])
     elif "step_value" in input:
         return StepInput(
-            input.get("name"),
-            input.get("type"),
+            input["name"],
+            input["type"],
             False, # Steps can't be strings, so can't point to a file
             device,
             input["start_value"],
@@ -27,17 +27,17 @@ def generate_input(input, device, input_path):
         )
     elif "values" in input:
         return ArrayInput(
-            input.get("name"),
-            input.get("type"),
-            input.get("file"),
+            input["name"],
+            input["type"],
+            input["file"],
             device,
             input["values"]
         )
     elif "generator" in input:
         return FunctionInput(
-            input.get("name"),
-            input.get("type"),
-            input.get("file"),
+            input["name"],
+            input["type"],
+            input["file"],
             input_path, # Make suggestion where to generate input files, even though we can handle any path
             device,
             input["generator"]

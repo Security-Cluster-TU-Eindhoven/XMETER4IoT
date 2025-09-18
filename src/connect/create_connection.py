@@ -7,7 +7,7 @@ connection_types = {
 }
 
 def create_connection(config):
-    class_name = config.get("type").lower()
+    class_name = config["type"].lower()
     if class_name not in connection_types:
         raise ValueError(f"Connection type '{class_name}' is not supported.")
     
