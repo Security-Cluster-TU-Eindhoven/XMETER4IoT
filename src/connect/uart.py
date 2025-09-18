@@ -48,6 +48,11 @@ class ConnectUART(Connect):
                 return response[:idx]
         return response
 
+    def cleanup(self, data_key):
+        self._connect()
+        self.connection.write(f'CLR {data_key}'.encode('utf-8').append(b'\n'))
+        self._disconnect()
+
     def _connect(self):
         try:
             self.connection = Serial(self.path, self.baudrate, timeout=5)

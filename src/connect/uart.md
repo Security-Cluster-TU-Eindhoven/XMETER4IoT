@@ -15,6 +15,10 @@ Upon processing, the `accept_command` needs to be returned. In case of problems,
 
 Note that, especially on memory constrained devices, it is important to keep the commands and input names as short as possible. Also note that these should not clash with any commands used by measurements, or with any other output from the device.
 
-## Outputs/meausrements
+## Outputs/measurements
 Measurement values can be retrieved as follows: `<output_command> <measurement_name>`. For example `OUT time`.
 The measurement_name is specified by the measurement module. After returning the data, the device should terminate using `accept_command`.
+
+## Clearing data
+The framework will issue commands to clear data: `CLR my_int` or `CLR time`.
+Depending on the implementations this may be ignored (e.g., if a variable will be overwritten later anyway).

@@ -63,6 +63,15 @@ def execute_experiment(config, measurement_path_prefix):
                 # to ensure all measurements are successful.
                 success = False
                 break
+
+        # Cleanup inputs and measurements on devices
+        for device in config:
+            for input in device["inputs"]:
+                # Cleanup input data from the device
+                device["connect"].cleanup(input["name"])
+            for measurement in device["measurements"]:
+                # Cleanup measurement data from the device
+                device["connect"].cleanup(measurement.get_measurement_name())
     
     # Obtain experiment output
     output = []

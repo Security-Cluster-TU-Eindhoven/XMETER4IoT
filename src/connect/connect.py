@@ -28,3 +28,10 @@ class Connect:
         :return: The data copied from the device.
         """
         raise NotImplementedError("This method should be implemented by subclasses.")
+    
+    def cleanup(self, data_key):
+        """
+        Cleanup a given data type on the connected device.
+        :param data_key: The type of data to clean up (i.e., variable name).
+        """
+        raise NotImplementedError("This method should be implemented by subclasses.")

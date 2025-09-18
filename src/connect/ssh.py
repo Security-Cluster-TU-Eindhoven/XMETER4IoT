@@ -46,6 +46,11 @@ class ConnectSSH(Connect):
             output = file.read()
         os.remove(f'{data_key}')
         return output
+    
+    def cleanup(self, data_key):
+        self._connect()
+        self.client.exec_command(f'rm -f /tmp/{data_key}')
+        self._disconnect()
 
     def _connect(self):
         self.client = SSHClient()
