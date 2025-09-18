@@ -7,6 +7,7 @@ The SSH Connection requires the following connection details in the config file:
 - `output_command`: The command to request the device to return one measurement.
 - `accept_command`: The command sent by the device to signal correct processing of an input.
 - `cancel_command`: The command sent by the device to signal incorrect processing of an input. The experiment should be stopped.
+- `clear_command`: The command sent to the device to clear the memory used by the given name. If left empty or is absent, the command will not be sent.
 
 ## Inputs/parameters
 Input values for the program are given as follows: `<input_command> <input_name> <input_value>`. For example, `INP my_int 5`.
@@ -20,5 +21,5 @@ Measurement values can be retrieved as follows: `<output_command> <measurement_n
 The measurement_name is specified by the measurement module. After returning the data, the device should terminate using `accept_command`.
 
 ## Clearing data
-The framework will issue commands to clear data: `CLR my_int` or `CLR time`.
-Depending on the implementations this may be ignored (e.g., if a variable will be overwritten later anyway).
+The framework will issue commands to clear data. For example, `CLR my_int` or `CLR time`.
+Depending on the implementations this may be ignored (e.g., if a variable will be overwritten later anyway). In this case do not configure the command.

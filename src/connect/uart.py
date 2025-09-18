@@ -12,6 +12,7 @@ class ConnectUART(Connect):
         self.output_command = config['output_command']
         self.accept_command = config['accept_command']
         self.cancel_command = config['cancel_command']
+        self.clear_command = config.get('clear_command', None)
 
     def run(self, command):
         self._connect()
@@ -49,8 +50,10 @@ class ConnectUART(Connect):
         return response
 
     def cleanup(self, data_key):
+        if self.clear_command is None:
+            return
         self._connect()
-        self.connection.write(f'CLR {data_key}'.encode('utf-8').append(b'\n'))
+        self.connection.write(f'{self.clear_command} {data_key}'.encode('utf-8').append(b'\n'))
         self._disconnect()
 
     def _connect(self):
