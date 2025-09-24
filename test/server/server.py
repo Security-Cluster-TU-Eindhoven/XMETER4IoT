@@ -52,6 +52,7 @@ def sign():
         return jsonify({"error": "Missing key or data"}), 400
 
     # Compute HMAC signature
+    time.sleep(0.1)  # Simulate some processing delay
     key_bytes = key.encode('utf-8')
     data_bytes = data.encode('utf-8')
     signature = hmac.new(key_bytes, data_bytes, hashlib.sha256).digest()
