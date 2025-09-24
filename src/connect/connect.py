@@ -1,10 +1,11 @@
 class Connect:
-    def __init__(self):
+    def __init__(self, id):
         """
         Initialize the connection object.
         Parameters dependent on the specific connection type.
+        :param id: Unique identifier for the device.
         """
-        raise NotImplementedError("This method should be implemented by subclasses.")
+        self.id = id
 
     def run(self, command):
         """

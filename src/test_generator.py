@@ -122,6 +122,7 @@ def generate_experiment(connection_config, parameters, device_id, run_command, m
                 input["file"] = False
             parameters_json.append(input)
     experiment = {
+        "device_id": device_id,
         "connection": connection_config,
         "run_command": run_command,
         "inputs": parameters_json,

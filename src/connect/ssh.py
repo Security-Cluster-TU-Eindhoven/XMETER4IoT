@@ -7,7 +7,8 @@ import os
 import time
 
 class ConnectSSH(Connect):
-    def __init__(self, config):
+    def __init__(self, config, device_id):
+        super().__init__(device_id)
         if config['type'].lower() != 'ssh':
             raise ValueError("Invalid connection type. This class can only initialise SSH.")
         self.host = config['host']

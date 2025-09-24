@@ -3,7 +3,8 @@ from serial import Serial
 import time
 
 class ConnectUART(Connect):
-    def __init__(self, config):
+    def __init__(self, config, device_id):
+        super().__init__(device_id)
         if config['type'].lower() != 'uart':
             raise ValueError("Invalid connection type. This class can only initialise UART.")
         self.path = config['path']

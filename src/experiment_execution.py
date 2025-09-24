@@ -14,7 +14,7 @@ def execute_experiment(config, measurement_path_prefix):
     while not success:
         # Configure devices
         for device in config:
-            device["connect"] = create_connection(device["connection"])
+            device["connect"] = create_connection(device["connection"], device["device_id"])
 
         # Load inputs
         for device in config:
