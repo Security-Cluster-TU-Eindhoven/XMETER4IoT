@@ -40,8 +40,12 @@ class ConnectSSH(Connect):
     def copy_from(self, data_key):
         self._connect()
         # Retrieve the file from the device using SCP
-        with SCPClient(self.client.get_transport()) as scp:
-            scp.get(f'/tmp/{data_key}', f'{data_key}')
+        try:
+            with SCPClient(self.client.get_transport()) as scp:
+                scp.get(f'/tmp/{data_key}', f'{data_key}')
+        except Exception as e:
+            self._disconnect()
+            return ""
         self._disconnect()
         with open(f'{data_key}', 'r') as file:
             output = file.read()
