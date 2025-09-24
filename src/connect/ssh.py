@@ -19,9 +19,9 @@ class ConnectSSH(Connect):
     def run(self, command):
         self._connect()
         (stdin, stdout, stderr) = self.client.exec_command(command)
-        while not stdout.channel.exit_status_ready():
-            # Wait for the command to finish
-            time.sleep(0.1)
+        # Wait for the command to complete
+        stdout.channel.recv_exit_status()
+        stdout.channel.close()
         self._disconnect()
         return stdout.read().decode('utf-8')
 
