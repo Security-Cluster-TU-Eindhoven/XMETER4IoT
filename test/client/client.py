@@ -76,7 +76,11 @@ if record_time:
         print(f"Failed to write time output: {e}")
 
 # Signal the server to stop
-requests.post(f'http://{server_ip}:8000/stop')
+try:
+    requests.post(f'http://{server_ip}:8000/stop')
+except:
+    # The server probably killed itself before getting the response
+    pass
 
 # Write the final output to a file
 output_file = '/tmp/output.out'

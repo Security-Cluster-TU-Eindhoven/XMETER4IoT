@@ -6,6 +6,7 @@ import base64
 import time
 import os
 import signal
+from flask import after_this_request
 
 app = Flask(__name__)
 
@@ -19,8 +20,13 @@ def health():
 
 @app.route('/stop', methods=['POST'])
 def stop():
-    os.kill(os.getpid(), signal.SIGINT)
-    return jsonify({"message": "Server is shutting down..."}), 200
+    response = jsonify({"message": "Server is shutting down..."})
+    # Use Flask's after_this_request to schedule shutdown after response
+    @after_this_request
+    def after_response(response):
+        os.kill(os.getpid(), signal.SIGINT)
+        return response
+    return response, 200
 
 @app.route('/sign', methods=['POST'])
 def sign():
