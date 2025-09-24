@@ -4,7 +4,6 @@ from paramiko import SSHClient, AutoAddPolicy
 from scp import SCPClient
 import shlex
 import os
-import time
 
 class ConnectSSH(Connect):
     def __init__(self, config, device_id):

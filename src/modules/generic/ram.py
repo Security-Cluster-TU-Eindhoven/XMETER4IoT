@@ -1,7 +1,7 @@
 from time import time
 import shlex
 
-from ..Measurement import Measurement
+from ...measurement import Measurement
 
 class RAMMeasurement(Measurement):
     def __init__(self, config, device, run_command):
