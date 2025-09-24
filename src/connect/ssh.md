@@ -7,7 +7,7 @@ The SSH Connection requires the following connection details in the config file:
 - `password`: SSH password of the user. If key authentication is set up, this can be left out.
 
 ## Inputs/parameters
-Input values for the program are stored in `/tmp`. The file is `<name>.in`. The program will need to read these files.
+Input values for the program are stored in `/tmp`. The program will need to read these files.
 
 ## Outputs/meausrements
 Measurements should be stored in `/tmp`, and can be retrieved by filename.

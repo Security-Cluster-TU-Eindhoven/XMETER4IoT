@@ -33,7 +33,7 @@ def sign():
     # Check if timing is enabled
     record_time = False
     try:
-        with open("/tmp/time_enable.in", "r") as f:
+        with open("/tmp/time_enable", "r") as f:
             if f.read().strip() == "1":
                 record_time = True
     except FileNotFoundError:

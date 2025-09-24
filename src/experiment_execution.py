@@ -74,7 +74,7 @@ def execute_experiment(config, measurement_path_prefix):
                 device["connect"].cleanup(input["name"])
             for measurement in device["measurements"]:
                 # Cleanup measurement data from the device
-                device["connect"].cleanup(measurement.get_measurement_name())
+                device["connect"].cleanup(measurement["name"])
     
     # Obtain experiment output
     output = []

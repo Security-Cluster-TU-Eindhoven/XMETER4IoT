@@ -42,7 +42,7 @@ class MeasureTime(Measurement):
     def get_measurement(self, output_path):
         try:
             # Retrieve the time measurement from the device.
-            self._time = self._device.copy_from('time')
+            self._time = self._device.copy_from('time.out')
             # Turn off the time measurement again.
             self._device.copy_to('time.conf', '0', is_file=False)
             return True
