@@ -50,7 +50,7 @@ class MeasureTime(Measurement):
             print(f"Error retrieving time measurement: {e}")
             return False
 
-    def get_clean_output(self):
+    def get_clean_output(self, output_path):
         """
         Returns the time measurement as a string.
         :return: The time measurement as a string.
