@@ -15,3 +15,10 @@
     python src.main
     ```
 1. The test cases will be converted into a list of experiments, which will be executed one after the other.
+1. For each experiment, the framework 
+  - Transfers the inputs to the devices
+  - Starts the requested measurements
+  - Starts the program under test
+  - Waits for the program to complete
+  - Retrieves and processes the measurements
+  - Writes the outcomes to file
