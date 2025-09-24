@@ -4,6 +4,7 @@ class Input:
         Initialize the Input object.
         :param name: The name of the input.
         :param value: The parameter type
+        :param file: Whether the input is stored in a file.
         :param device: The device associated with this input.
         """
         self.name = name

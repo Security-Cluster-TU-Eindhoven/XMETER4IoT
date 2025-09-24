@@ -12,7 +12,7 @@ def generate_input(input, device, input_path):
         return SingleInput(
             input["name"],
             input["type"],
-            input["file"],
+            input.get("file", False),
             device,
             input["value"])
     elif "step_value" in input:
@@ -29,7 +29,7 @@ def generate_input(input, device, input_path):
         return ArrayInput(
             input["name"],
             input["type"],
-            input["file"],
+            input.get("file", False),
             device,
             input["values"]
         )
@@ -37,7 +37,7 @@ def generate_input(input, device, input_path):
         return FunctionInput(
             input["name"],
             input["type"],
-            input["file"],
+            input.get("file", False),
             input_path, # Make suggestion where to generate input files, even though we can handle any path
             device,
             input["generator"]
