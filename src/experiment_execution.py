@@ -6,6 +6,7 @@ from concurrent.futures import ALL_COMPLETED, ThreadPoolExecutor, wait
 
 from .connect.create_connection import create_connection
 from .create_measurement import create_measurement
+import os
 
 def execute_experiment(config, measurement_path_prefix):
     success = False
@@ -57,7 +58,9 @@ def execute_experiment(config, measurement_path_prefix):
         success = True # Assume success unless a measurement fails
         for measurement in measurements:
             # Get the measurement output from the device
-            measurement_success = measurement.get_measurement(measurement_path_prefix)
+            path = measurement_path_prefix + "/dev_" + str(measurement.get_device().id)
+            os.makedirs(path, exist_ok=True)
+            measurement_success = measurement.get_measurement(path)
             if not measurement_success:
                 # If any measurement fails, we will re-run the experiment
                 # to ensure all measurements are successful.
@@ -103,6 +106,8 @@ def collect_measurements(measurements, device, output_path):
         # applications: shouldn't be a problem.
         if measurement.get_device() == device["connect"]:
             # Get the measurement output from the device
-            output.append(measurement.get_clean_output(output_path))
+            path = output_path + "/dev_" + str(measurement.get_device().id)
+            os.makedirs(path, exist_ok=True)
+            output.append(measurement.get_clean_output(path))
 
     return output

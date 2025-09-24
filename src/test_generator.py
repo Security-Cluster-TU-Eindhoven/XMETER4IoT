@@ -76,7 +76,7 @@ def generate_parameters(test_config, test_input_path):
         # Get the parameters for this device
         device_parameters = device.get("device_parameters", [])
         for param in device_parameters:
-            inputs += [generate_input(param, device_id, test_input_path)]
+            inputs += [generate_input(param, device_id, test_input_path + "/dev_" + str(device_id))]
 
     all_values = []
     for input in inputs:
