@@ -6,8 +6,8 @@ import json
 import jsonschema
 from tqdm import tqdm
 
-from test_generator import generate_one_test
-from experiment_execution import execute_experiment
+from .test_generator import generate_one_test
+from .experiment_execution import execute_experiment
 
 def main():
     # Program root

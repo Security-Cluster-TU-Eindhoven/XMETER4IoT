@@ -1,5 +1,5 @@
 # from modules.generic.powertop import PowerTopMeasurement
-from modules.application.example_app import MeasureTime as example_app_time
+from .modules.application.example_app import MeasureTime as example_app_time
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,

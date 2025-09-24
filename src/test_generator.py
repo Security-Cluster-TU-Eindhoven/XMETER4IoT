@@ -1,7 +1,7 @@
 import json
 from itertools import product
 
-from input.input_generator import generate_input
+from .input.input_generator import generate_input
 
 """
 This file provides various tools to convert the config file provided by the user

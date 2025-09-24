@@ -1,5 +1,4 @@
-from measurement import Measurement
-
+from ...measurement import Measurement
 
 def generate_messages(input_path):
     # Note: normally it would make sense to generate these message dynamically.

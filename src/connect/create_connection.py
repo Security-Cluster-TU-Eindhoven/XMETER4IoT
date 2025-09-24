@@ -1,5 +1,5 @@
-from connect.ssh import ConnectSSH
-from connect.uart import ConnectUART
+from .ssh import ConnectSSH
+from .uart import ConnectUART
 
 connection_types = {
     "ssh": ConnectSSH,
