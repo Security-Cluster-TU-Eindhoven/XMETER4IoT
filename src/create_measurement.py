@@ -1,9 +1,11 @@
 # from modules.generic.powertop import PowerTopMeasurement
 from .modules.application.example_app import MeasureTime as example_app_time
+from .modules.generic.ram import RAMMeasurement
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
     # "powertop": PowerTopMeasurement
+    "ram": RAMMeasurement
 }
 
 def create_measurement(config, device, run_command):
