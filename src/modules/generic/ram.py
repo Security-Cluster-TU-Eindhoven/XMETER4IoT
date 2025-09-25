@@ -41,9 +41,10 @@ class RAMMeasurement(Measurement):
         if self._frequency <= 0:
             results["pages"] = int(lines[0].strip().split()[0])
         else:
-            results["max_pages"] = max([line[0].strip() for line in lines])
-            results["avg_pages"] = sum([line[0].strip() for line in lines]) / len(lines)
-            results["min_pages"] = min([line[0].strip() for line in lines])
-
+            vals = [int(line.split()[0].strip()) for line in lines if not line == "0 0 0 0 0 0 0"]
+            if not len(vals) == 0:
+                results["max_pages"] = max(vals)
+                results["avg_pages"] = sum(vals) / len(vals)
+                results["min_pages"] = min(vals)
         return results
 
