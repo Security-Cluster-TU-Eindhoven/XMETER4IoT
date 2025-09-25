@@ -4,7 +4,9 @@ RUN apk add --no-cache \
     bash \
     openssh \
     python3 \
-    py3-pip
+    py3-pip \
+    sudo \
+    powertop
 
 RUN adduser -D serveruser && echo "serveruser:password" | chpasswd
 
