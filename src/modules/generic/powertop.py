@@ -1,6 +1,6 @@
 import csv
 
-from ..Measurement import Measurement
+from ...measurement import Measurement
 
 class PowerTopMeasurement(Measurement):
     def __init__(self, config, device):
