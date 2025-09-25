@@ -2,6 +2,7 @@
 
 ## Usage
 
+1. Clone this repository and its submodules (`git clone --recurse-submodules -j8`).
 1. Set up a venv and install the required packages.
     ```bash
     python -m venv venv
