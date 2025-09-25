@@ -3,3 +3,4 @@ tqdm
 paramiko
 scp
 pyserial
+ppk2-api
