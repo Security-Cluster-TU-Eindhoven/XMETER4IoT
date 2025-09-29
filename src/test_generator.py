@@ -39,11 +39,12 @@ def generate_one_test(devices, test_config, test_input_path):
             connection = get_connection_details(devices, device_id)
             if connection is None:
                 raise ValueError(f"Device {device_id} does not have a valid connection configuration.")
-            
-            run_command = get_device_by_id(test_config.get("active_devices"), device_id)["run_command"]
-            measurements = get_device_by_id(test_config.get("active_devices"), device_id).get("measurements", [])
+
+            program_path = get_device_by_id(test_config["active_devices"], device_id).get("program_path", None)
+            run_command = get_device_by_id(test_config["active_devices"], device_id)["run_command"]
+            measurements = get_device_by_id(test_config["active_devices"], device_id).get("measurements", [])
             # Assign the general parameters, as well as the parameters specific to this device
-            active_dev_params += [generate_experiment(connection, permutation, device_id, run_command, measurements)]
+            active_dev_params += [generate_experiment(connection, permutation, device_id, program_path, run_command, measurements)]
 
         experiment = {
             "test_id": test_name,
@@ -102,7 +103,7 @@ def generate_permutations(inputs):
         permutations.append(set(combination))
     return permutations
 
-def generate_experiment(connection_config, parameters, device_id, run_command, measurements):
+def generate_experiment(connection_config, parameters, device_id, program_path, run_command, measurements):
     """
     Generate a single experiment object with the given connection configuration and parameters.
     :param connection_config: The connection configuration for the device.
@@ -124,6 +125,7 @@ def generate_experiment(connection_config, parameters, device_id, run_command, m
     experiment = {
         "device_id": device_id,
         "connection": connection_config,
+        "program_path": program_path,
         "run_command": run_command,
         "inputs": parameters_json,
         "measurements": measurements
