@@ -15,6 +15,13 @@ def execute_experiment(config, measurement_path_prefix):
         # Configure devices
         for device in config:
             device["connect"] = create_connection(device["connection"], device["device_id"])
+            if device.get("program_path", None) is not None:
+                if not device["connection"]["type"].lower() in ["ssh"]:
+                    raise ValueError(f"Connection type {device['connection']['type']} does not support program_path.")
+                # Copy program to device
+                device["connect"].copy_to("program", device["program_path"], True, is_dir=True)
+                # Update run command to use the copied program path
+                device["run_command"] = device["run_command"].replace("{program_path}", "program/" + os.path.basename(device["program_path"]))
 
         # Load inputs
         for device in config:
@@ -75,6 +82,8 @@ def execute_experiment(config, measurement_path_prefix):
             for measurement in device["measurements"]:
                 # Cleanup measurement data from the device
                 device["connect"].cleanup(measurement["name"])
+            if device.get("program_path", None) is not None:
+                device["connect"].cleanup("program")
     
     # Obtain experiment output
     output = []
