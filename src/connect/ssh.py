@@ -24,12 +24,12 @@ class ConnectSSH(Connect):
         self._disconnect()
         return stdout.read().decode('utf-8')
 
-    def copy_to(self, data_key, data, is_file):
+    def copy_to(self, data_key, data, is_file, is_dir=False):
         self._connect()
         if is_file:
             # scp the file to the device
             with SCPClient(self.client.get_transport()) as scp:
-                scp.put(data, f'/tmp/{data_key}')
+                scp.put(data, f'/tmp/{data_key}', recursive=is_dir)
         else:
             # Write the data to stdin using echo and an SSH connection
             command = f'echo {shlex.quote(str(data))} > /tmp/{data_key}'
@@ -53,7 +53,7 @@ class ConnectSSH(Connect):
     
     def cleanup(self, data_key):
         self._connect()
-        self.client.exec_command(f'rm -f /tmp/{data_key}')
+        self.client.exec_command(f'rm -rf /tmp/{data_key}')
         self._disconnect()
 
     def _connect(self):
