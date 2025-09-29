@@ -12,7 +12,7 @@
 1. If necessary, add any custom test functions (e.g., input generators, measurements, connection types) in Python, and give them a unique name to use in the config file.
 1. Run the main program.
     ```bash
-    python src.main
+    python -m src.main
     ```
 1. The test cases will be converted into a list of experiments, which will be executed one after the other.
 1. For each experiment, the framework 
