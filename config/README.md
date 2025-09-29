@@ -38,6 +38,7 @@ There are several options for defining parameters:
 
 ### Active_devices object
 * `device_id`: Identifier for the device. As defined in the `devices` object.
+* `program_path`: An _optional_ parameter that copies a folder or executable from the framework host to the device before starting execution. This allows for custom code per test. Not supported for all connection types.
 * `device_parameters`: Array containing the parameters for _only_ this device. The parameters can be defined as described in [parameters](#parameters-object).
 * `run_command`: The command to start the experiment on the device.
 * `measurements`: An array of objects that define the measurements to be taken during the test. Each object has a `name`. And may have more values to configure the measurement.
