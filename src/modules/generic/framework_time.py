@@ -19,6 +19,8 @@ class FrameworkTimeMeasurement(Measurement):
         self._end_time = time()
     
     def get_measurement(self, output_path):
+        with open(f"{output_path}/framework_time.out", "w") as f:
+            f.write(str(self._end_time - self._start_time))
         return self._end_time > self._start_time
 
     def get_clean_output(self, output_path):
