@@ -13,3 +13,5 @@
 1. Extend the `Measurement` class, and implement the functions.
 1. Import the new class in `src/measurement.py`.
 1. Add the class to the `measurements` map, with a unique name to be used in the config file. In case of an application specific measurement, prefix the application name.
+
+**Note:** The framework will wait until measurements are completed. To prevent infinite executions, make sure measurements either run in the background (and are killed in `after_run()`), or automatically exit at the same time as the main process.
