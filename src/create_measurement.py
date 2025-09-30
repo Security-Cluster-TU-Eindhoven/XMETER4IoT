@@ -1,11 +1,14 @@
 from .modules.generic.powertop import PowerTopMeasurement
 from .modules.application.example_app import MeasureTime as example_app_time
 from .modules.generic.ram import RAMMeasurement
+from .modules.generic.framework_time import FrameworkTimeMeasurement
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
+    
     "powertop": PowerTopMeasurement,
-    "ram": RAMMeasurement
+    "ram": RAMMeasurement,
+    "framework_time": FrameworkTimeMeasurement
 }
 
 def create_measurement(config, device, run_command):
