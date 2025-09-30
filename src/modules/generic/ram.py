@@ -4,8 +4,8 @@ import shlex
 from ...measurement import Measurement
 
 class RAMMeasurement(Measurement):
-    def __init__(self, config, device, run_command):
-        super().__init__(config, device, run_command)
+    def __init__(self, config, device, run_command, experiment_id):
+        super().__init__(config, device, run_command, experiment_id)
 
         self._frequency = config.get("frequency", 0) # Frequency <= 0 means one shot
 

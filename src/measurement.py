@@ -1,15 +1,17 @@
 class Measurement:
-    def __init__(self, config, device, run_command):
+    def __init__(self, config, device, run_command, experiment_id):
         """
         Initializes the measurement with the given configuration and device.
         :param config: The configuration for the measurement.
         :param device: The device Connect on which the measurement is running.
         :param run_command: The command that will be run on the device during the experiment.
+        :param experiment_id: The unique identifier for the experiment.
         """
         self._config = config
         self._device = device
         self._run_command = run_command
-        
+        self._experiment_id = experiment_id
+
         # Check that config dictionary does not contain the "output" field, as
         # this is reserved for the measurement output.
         if "output" in self._config:

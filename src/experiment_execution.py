@@ -8,13 +8,13 @@ from .connect.create_connection import create_connection
 from .create_measurement import create_measurement
 import os
 
-def execute_experiment(config, measurement_path_prefix):
+def execute_experiment(config, measurement_path_prefix, experiment_id):
     success = False
     measurements = []
     while not success:
         # Configure devices
         for device in config:
-            device["connect"] = create_connection(device["connection"], device["device_id"])
+            device["connect"] = create_connection(device["connection"], device["device_id"], experiment_id)
             if device.get("program_path", None) is not None:
                 if not device["connection"]["type"].lower() in ["ssh"]:
                     raise ValueError(f"Connection type {device['connection']['type']} does not support program_path.")
