@@ -12,7 +12,7 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
     success = False
     measurements = []
     while not success:
-        # Initialize measurements
+        # PHASE 1: Initialize all measurements (without device connection)
         measurements = []
         for device in config:
             for measurement_config in device.get("measurements", []):
@@ -24,7 +24,7 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 )
                 measurements.append(measurement)
         
-        # Create device connections
+        # PHASE 2: Create device connections
         for device in config:
             device["connect"] = create_connection(device["connection"], device["device_id"], experiment_id)
             if device.get("program_path", None) is not None:
@@ -35,15 +35,6 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 # Update run command to use the copied program path
                 device["run_command"] = device["run_command"].replace("{program_path}", "program/" + os.path.basename(device["program_path"]))
 
-        # Load inputs
-        for device in config:
-            # We are loading the inputs sequentially. It could be parallelized by
-            # loading multiple devices (but one input per device) at the same time.
-            # However, the complexity does not seem worth it at this point.
-            for input in device.get("inputs", []):
-                # Load input data to the device
-                device["connect"].copy_to(input["name"], input["value"], input["file"])
-        
         # Assign device connections and run_commands to measurements
         for device in config:
             for measurement in measurements:
@@ -51,11 +42,20 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                     # Give measurement access to device connection
                     measurement.set_device(device["connect"], device["run_command"])
 
-        # Prepare measurements
+        # PHASE 3: Load inputs
+        for device in config:
+            # We are loading the inputs sequentially. It could be parallelized by
+            # loading multiple devices (but one input per device) at the same time.
+            # However, the complexity does not seem worth it at this point.
+            for input in device.get("inputs", []):
+                # Load input data to the device
+                device["connect"].copy_to(input["name"], input["value"], input["file"])
+
+        # PHASE 4: Prepare all measurements
         for measurement in measurements:
             measurement.prepare()
             
-        # Run experiment
+        # PHASE 5: Run experiment
         with ThreadPoolExecutor() as executor:
             futures = []
             for device in config:
@@ -64,17 +64,17 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 # TODO: Any output printed by the device is ignored. It can be useful
                 # for debugging to write this to a file.
 
-            # Possibly run measurements in parallel
+            # Run all measurements in parallel
             for measurement in measurements:
                 # Run the measurement during the experiment
                 futures.append(executor.submit(measurement.during_run))
             wait(futures, return_when=ALL_COMPLETED) # Wait for all devices to complete their execution
 
-        # Finalize measurements
+        # PHASE 6: Finalize measurements
         for measurement in measurements:
             measurement.after_run()
 
-        # Retrieve measurements
+        # PHASE 7: Retrieve measurements
         success = True # Assume success unless a measurement fails
         for measurement in measurements:
             device_id = measurement.get_device_id()
@@ -87,7 +87,7 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 success = False
                 break
 
-        # Cleanup inputs and measurements on devices
+        # PHASE 8: Cleanup inputs and measurements on devices
         for device in config:
             for input in device["inputs"]:
                 # Cleanup input data from the device
