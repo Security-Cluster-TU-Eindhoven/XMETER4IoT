@@ -2,13 +2,15 @@ from .modules.generic.powertop import PowerTopMeasurement
 from .modules.application.example_app import MeasureTime as example_app_time
 from .modules.generic.ram import RAMMeasurement
 from .modules.generic.framework_time import FrameworkTimeMeasurement
+from .modules.generic.ppk2 import PPK2Measurement
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
     
     "powertop": PowerTopMeasurement,
     "ram": RAMMeasurement,
-    "framework_time": FrameworkTimeMeasurement
+    "framework_time": FrameworkTimeMeasurement,
+    "ppk2": PPK2Measurement
 }
 
 def create_measurement(config, device_id, experiment_id):
