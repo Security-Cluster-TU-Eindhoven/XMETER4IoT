@@ -1,22 +1,35 @@
 class Measurement:
-    def __init__(self, config, device, run_command, experiment_id):
+    def __init__(self, config, device_id, experiment_id):
         """
-        Initializes the measurement with the given configuration and device.
+        Initializes the measurement with the given configuration.
         :param config: The configuration for the measurement.
-        :param device: The device Connect on which the measurement is running.
-        :param run_command: The command that will be run on the device during the experiment.
+        :param device_id: The unique identifier for the device.
+        :param run_command: The command that will be run on the device during the experiment (can be None initially).
         :param experiment_id: The unique identifier for the experiment.
+        :note: device and run_command may be None during __init__. They will be set via set_device() before prepare() is called.
+        :note: Measurements that need to power hardware (e.g., PPK2) should do so in __init__() before device connection is established.
         """
         self._config = config
-        self._device = device
-        self._run_command = run_command
         self._experiment_id = experiment_id
+        self._device_id = device_id
+        self._device = None
+        self._run_command = None
 
         # Check that config dictionary does not contain the "output" field, as
         # this is reserved for the measurement output.
         if "output" in self._config:
             raise ValueError("The 'output' field is reserved for the measurement " \
             "output and should not be present in the config dictionary.")
+
+    def set_device(self, device, run_command):
+        """
+        Sets the device connection and run command for this measurement.
+        Called after the device connection is established but before prepare() is called.
+        :param device: The device Connect object.
+        :param run_command: The command that will be run on the device.
+        """
+        self._device = device
+        self._run_command = run_command
 
     def prepare(self):
         """
@@ -74,5 +87,5 @@ class Measurement:
         """
         raise NotImplementedError("This method should be overridden by subclasses.")
     
-    def get_device(self):
-        return self._device
+    def get_device_id(self):
+        return self._device_id

@@ -26,6 +26,9 @@ def generate_messages(input_path):
     return inputs
 
 class MeasureTime(Measurement):
+    def __init__(self, config, device_id, experiment_id):
+        super().__init__(config, device_id, experiment_id)
+
     def prepare(self):
         # Enable the measurement of server time by setting a config option.
         self._device.copy_to('time_enable', '1', is_file=False)
