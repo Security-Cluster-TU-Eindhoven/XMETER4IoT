@@ -2,6 +2,7 @@
 
 ## Usage
 
+1. Clone this repository and its submodules (`git clone --recurse-submodules -j8`).
 1. Set up a venv and install the required packages.
     ```bash
     python -m venv venv
@@ -15,10 +16,12 @@
     python -m src.main
     ```
 1. The test cases will be converted into a list of experiments, which will be executed one after the other.
-1. For each experiment, the framework
-   - Transfers the inputs to the devices
-   - Starts the requested measurements
-   - Starts the program under test
-   - Waits for the program to complete
-   - Retrieves and processes the measurements
-   - Writes the outcomes to file
+1. For each experiment, the framework follows these phases:
+   1. **Initialization**: Creates all measurements (e.g., PPK2 powers devices if configured).
+   1. **Connection Establishment**: Establishes device connections (SSH/UART to DUT).
+   1. **Input Loading**: Copies the experiment inputs to the device.
+   1. **Preparation**: Prepares measurements (e.g., sets up RAM or powertop monitoring).
+   1. **Execution**: Runs the program under test in parallel with measurements.
+   1. **Measurement Termination**: Finalizes measurements after execution.
+   1. **Retrieval**: Retrieves and processes measurement data (with retries on failure).
+   1. **Cleanup**: Removes temporary files and cleans up connections.

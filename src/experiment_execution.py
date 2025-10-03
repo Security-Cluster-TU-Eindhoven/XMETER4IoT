@@ -12,7 +12,19 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
     success = False
     measurements = []
     while not success:
-        # Configure devices
+        # PHASE 1: Initialize all measurements (without device connection)
+        measurements = []
+        for device in config:
+            for measurement_config in device.get("measurements", []):
+                # Create measurement without device connection yet
+                measurement = create_measurement(
+                    measurement_config, 
+                    device_id=device["device_id"],
+                    experiment_id=experiment_id
+                )
+                measurements.append(measurement)
+        
+        # PHASE 2: Create device connections
         for device in config:
             device["connect"] = create_connection(device["connection"], device["device_id"], experiment_id)
             if device.get("program_path", None) is not None:
@@ -23,7 +35,14 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 # Update run command to use the copied program path
                 device["run_command"] = device["run_command"].replace("{program_path}", "program/" + os.path.basename(device["program_path"]))
 
-        # Load inputs
+        # Assign device connections and run_commands to measurements
+        for device in config:
+            for measurement in measurements:
+                if measurement.get_device_id() == device["device_id"]:
+                    # Give measurement access to device connection
+                    measurement.set_device(device["connect"], device["run_command"])
+
+        # PHASE 3: Load inputs
         for device in config:
             # We are loading the inputs sequentially. It could be parallelized by
             # loading multiple devices (but one input per device) at the same time.
@@ -31,18 +50,12 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
             for input in device.get("inputs", []):
                 # Load input data to the device
                 device["connect"].copy_to(input["name"], input["value"], input["file"])
-        
-        measurements = []
-        for device in config:
-            for measurement in device["measurements"]:
-                # Create hardware measurement instance
-                measurements.append(create_measurement(measurement, device["connect"], device["run_command"]))
 
-        # Prepare measurements
+        # PHASE 4: Prepare all measurements
         for measurement in measurements:
             measurement.prepare()
             
-        # Run experiment
+        # PHASE 5: Run experiment
         with ThreadPoolExecutor() as executor:
             futures = []
             for device in config:
@@ -51,21 +64,21 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 # TODO: Any output printed by the device is ignored. It can be useful
                 # for debugging to write this to a file.
 
-                # Possibly run measurements in parallel
-                for measurement in measurements:
-                    # Run the measurement during the experiment
-                    futures.append(executor.submit(measurement.during_run))
+            # Run all measurements in parallel
+            for measurement in measurements:
+                # Run the measurement during the experiment
+                futures.append(executor.submit(measurement.during_run))
             wait(futures, return_when=ALL_COMPLETED) # Wait for all devices to complete their execution
 
-        # Finalize measurements
+        # PHASE 6: Finalize measurements
         for measurement in measurements:
             measurement.after_run()
 
-        # Retrieve measurements
+        # PHASE 7: Retrieve measurements
         success = True # Assume success unless a measurement fails
         for measurement in measurements:
-            # Get the measurement output from the device
-            path = measurement_path_prefix + "/dev_" + str(measurement.get_device().id)
+            device_id = measurement.get_device_id()
+            path = measurement_path_prefix + "/dev_" + str(device_id)
             os.makedirs(path, exist_ok=True)
             measurement_success = measurement.get_measurement(path)
             if not measurement_success:
@@ -74,7 +87,7 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 success = False
                 break
 
-        # Cleanup inputs and measurements on devices
+        # PHASE 8: Cleanup inputs and measurements on devices
         for device in config:
             for input in device["inputs"]:
                 # Cleanup input data from the device
@@ -110,12 +123,10 @@ def collect_measurements(measurements, device, output_path):
     """
     output = []
     for measurement in measurements:
-        # NOTE: This check breaks if we have 2 devices with the same
-        # configuration. This would mean it's the same device, running multiple
-        # applications: shouldn't be a problem.
-        if measurement.get_device() == device["connect"]:
+        if measurement.get_device_id() == device["device_id"]:
             # Get the measurement output from the device
-            path = output_path + "/dev_" + str(measurement.get_device().id)
+            device_id = measurement.get_device_id()
+            path = output_path + "/dev_" + str(device_id)
             os.makedirs(path, exist_ok=True)
             output.append(measurement.get_clean_output(path))
 

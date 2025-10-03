@@ -3,13 +3,13 @@ import csv
 from ...measurement import Measurement
 
 class PowerTopMeasurement(Measurement):
-    def __init__(self, config, device, run_command, experiment_id):
-        super().__init__(config, device, run_command, experiment_id)
+    def __init__(self, config, device_id, experiment_id):
+        super().__init__(config, device_id, experiment_id)
 
         if "duration_path" in self.config:
             # Read duration from path
             offset = self.config.get("duration", 0.0)
-            file = self.config["duration_path"] + f"/{self._experiment_id}/dev_{self._device}/framework_time.out"
+            file = self.config["duration_path"] + f"/{self._experiment_id}/dev_{self._device_id}/framework_time.out"
             with open(file, "r") as f:
                 self._duration = float(f.read().strip()) + offset
         else:
