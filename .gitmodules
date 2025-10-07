@@ -1,0 +1,6 @@
+[submodule "projects/pico/client"]
+	path = projects/pico/client
+	url = git@gitlab.tue.nl:sec/attsim/pico-contiki-ng-client.git
+[submodule "projects/pico/server"]
+	path = projects/pico/server
+	url = git@gitlab.tue.nl:sec/attsim/pico-contiki-ng-server.git
