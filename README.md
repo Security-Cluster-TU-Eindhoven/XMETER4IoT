@@ -9,8 +9,9 @@
     source venv/bin/activate
     pip install -r requirements.txt
     ```
+1. Include your project under test as a Git submodule under `projects/`. Make sure to include a README.md to explain any additional steps to run the program.
 1. Define your test cases in a config file. See [config](config/README.md) for details.
-1. If necessary, add any custom test functions (e.g., input generators, measurements, connection types) in Python, and give them a unique name to use in the config file.
+1. If necessary, add any [custom test functions](src/mdoules/README.md) (i.e., input generators, measurements, connection types) in Python, and give them a unique name to use in the config file.
 1. Run the main program.
     ```bash
     python -m src.main
