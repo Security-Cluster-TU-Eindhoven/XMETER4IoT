@@ -35,7 +35,7 @@ def main():
         tqdm.write(f"Running experiment: {experiment["test_id"]} ({experiment["experiment_id"]})")
         measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment["test_id"], str(experiment["experiment_id"]))
         os.makedirs(measurement_path, exist_ok=True)
-        output = execute_experiment(experiment["devices"], measurement_path)
+        output = execute_experiment(experiment["devices"], measurement_path, experiment["experiment_id"])
         experiment_result = {
             "test_id": experiment["test_id"],
             "experiment_id": experiment["experiment_id"],

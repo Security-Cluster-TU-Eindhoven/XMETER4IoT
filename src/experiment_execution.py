@@ -26,7 +26,7 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
         
         # PHASE 2: Create device connections
         for device in config:
-            device["connect"] = create_connection(device["connection"], device["device_id"], experiment_id)
+            device["connect"] = create_connection(device["connection"], device["device_id"])
             if device.get("program_path", None) is not None:
                 if not device["connection"]["type"].lower() in ["ssh"]:
                     raise ValueError(f"Connection type {device['connection']['type']} does not support program_path.")
