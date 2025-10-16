@@ -22,8 +22,8 @@
             "type": "object",
             "properties": {
                 "device_id": {"type": "integer"},
-                "program_path": {"type": "string"},
-                "run_command": {"type": "string"},
+                "program_path":{"type": "string"},
+		        "run_command": {"type": "string"},
                 "device_parameters": {
                     "type": "array",
                     "items": {
