@@ -35,6 +35,28 @@ We distinguish 2 types of PICO tests:
      docker image build -f Dockerfile-AP -t pico-ap .
      ```
 1. Modify your local aiocoap library. See [this README.md section](server/README.md#modify-aiocoap-library).
+1. Generate the input files manually
+   ```bash
+   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 3 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 4 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 5 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 3 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 4 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 5 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 3 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 4 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 5 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
+
+   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 3 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 4 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 5 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 3 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 4 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 5 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 3 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 4 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 5 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
+   ```
 
 ---
 
@@ -47,6 +69,12 @@ These instructions were designed for running the attribute provider and server o
 1. Upload the client software to the second Zolertia:
    ```bash
    sudo make PORT=/dev/ttyUSB1 TARGET=zoul BOARD=remote-revb coap-example-client.upload
+   ```
+1. Generate the attributes, attribute values, and policies. **TODO**
+1. Start the Docker containers
+   ```bash
+   docker run -p 5684:5683/udp -p 1022:22 --network br0 -it -v ./files/client/:/usr/app/files/client -v ./files/attribute_provider/:/usr/app/files/attribute_provider -v ./files/graphs/:/usr/app/graphs pico-ap
+   docker run -p 5683:5683/udp -p 2022:22 --network br2 -it -v ~/.local/lib/python3.8/site-packages/aiocoap:/usr/local/lib/python3.10/site-packages/aiocoap -v ./files/server/:/usr/app/files/server -v ./files/graphs/:/usr/app/graphs pico-server
    ```
 1. Run the framework with `config/pico_example_time.json`.
 1. Disconnect the second Zolertia, and connect it via the PPK2 to your PC (in power supply mode).
