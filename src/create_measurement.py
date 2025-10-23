@@ -1,11 +1,15 @@
 from .modules.generic.powertop import PowerTopMeasurement
 from .modules.application.example_app import MeasureTime as example_app_time
+from .modules.application.pico import MeasureClient as pico_client, MeasureAP as pico_ap, MeasureServer as pico_server
 from .modules.generic.ram import RAMMeasurement
 from .modules.generic.framework_time import FrameworkTimeMeasurement
 from .modules.generic.ppk2 import PPK2Measurement
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
+    "PICO.client": pico_client,
+    "PICO.ap": pico_ap,
+    "PICO.server": pico_server,
     
     "powertop": PowerTopMeasurement,
     "ram": RAMMeasurement,
