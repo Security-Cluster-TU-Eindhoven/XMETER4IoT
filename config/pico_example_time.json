@@ -1,0 +1,110 @@
+{
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": "localhost",
+                "port": 1022,
+                "username": "root",
+                "password": "password"
+            }
+        },
+        {
+            "device_id": 2,
+            "connection": {
+                "type": "SSH",
+                "host": "localhost",
+                "port": 2022,
+                "username": "root",
+                "password": "password"
+            }
+        },
+        {
+            "device_id": 3,
+            "connection": {
+                "type": "UART",
+                "port": "/dev/ttyUSB1",
+                "baudrate": 115200,
+                "input_command": "IN",
+                "output_command": "OUT",
+                "accept_command": "OK",
+                "cancel_command": "NOK"
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "depth_attr_test",
+            "repetitions": 1,
+            "global_parameters": [
+                {
+                    "name": "depth",
+                    "type": "integer",
+                    "start_value": 3,
+                    "step_value": 1,
+                    "stop_value": 5
+                },
+                {
+                    "name": "attributes",
+                    "type": "integer",
+                    "start_value": 3,
+                    "step_value": 1,
+                    "stop_value": 5
+                },
+                {
+                    "name": "idx.in",
+                    "type": "integer",
+                    "start_value": 1,
+                    "step_value": 1,
+                    "stop_value": 5
+                }
+            ],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "python3 -m attribute_provider.cli",
+                    "device_parameters": [
+                        {
+                            "name": "attributes",
+                            "type": "string",
+                            "value": "files/pico_example_time/inputs/depth_test/dev_1/",
+                            "file": true
+                        }
+                    ],
+                    "measurements": [
+                        {"name": "PICO.ap_time"},
+                        {"name": "PICO.nr_of_attributes"},
+                        {"name": "PICO.depth"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "python3 -m server.cli",
+                    "device_parameters": [
+                        {
+                            "name": "attributes",
+                            "type": "string",
+                            "value": "files/pico_example_time/inputs/depth_test/dev_2/",
+                            "file": true
+                        }
+                    ],
+                    "measurements": [
+                        {"name": "PICO.server_time"}
+                    ]
+                },
+                {
+                    "device_id": 3,
+                    "run_command": "RUN",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "PICO.client_layer"},
+                        {"name": "PICO.client_risk"},
+                        {"name": "PICO.client_imm"}
+                    ]
+                }
+            ]
+        }
+    ]
+}
+
