@@ -2,3 +2,5 @@
 __pycache__
 config/experiments
 files/*/
+venv
+.venv
