@@ -30,7 +30,7 @@ class ConnectUART(Connect):
         else:
             raw_data = data
         command = f"{self.input_command} {data_key} {raw_data}"
-        self.connection.write(command.encode('utf-8').append(b'\n'))
+        self.connection.write((command + '\n').encode('utf-8'))
         response = self._wait_for_response([self.accept_command, self.cancel_command])
         self._disconnect()
         if self.cancel_command in response:
