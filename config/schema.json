@@ -74,7 +74,8 @@
             "properties": {
                 "name": {"type": "string"},
                 "type": {"type": "string", "enum": ["string", "integer", "float"]},
-                "value": {"type": ["string", "integer", "number"]}
+                "value": {"type": ["string", "integer", "number"]},
+                "file": {"type": "boolean"}
             },
             "required": ["name", "type", "value"],
             "additionalProperties": false
@@ -88,7 +89,8 @@
                 "values": {
                     "type": "array",
                     "items": {"type": ["string", "integer", "number"]}
-                }
+                },
+                "file": {"type": "boolean"}
             },
             "required": ["name", "type", "values"],
             "additionalProperties": false
