@@ -24,7 +24,7 @@
             "device_id": 3,
             "connection": {
                 "type": "UART",
-                "port": "/dev/ttyUSB1",
+                "path": "/dev/ttyUSB1",
                 "baudrate": 115200,
                 "input_command": "IN",
                 "output_command": "OUT",
@@ -73,9 +73,7 @@
                         }
                     ],
                     "measurements": [
-                        {"name": "PICO.ap_time"},
-                        {"name": "PICO.nr_of_attributes"},
-                        {"name": "PICO.depth"}
+                        {"name": "PICO.ap_time"}
                     ]
                 },
                 {
@@ -98,9 +96,7 @@
                     "run_command": "RUN",
                     "device_parameters": [],
                     "measurements": [
-                        {"name": "PICO.client_layer"},
-                        {"name": "PICO.client_risk"},
-                        {"name": "PICO.client_imm"}
+                        {"name": "PICO.client"}
                     ]
                 }
             ]

@@ -8,8 +8,8 @@ from .modules.generic.ppk2 import PPK2Measurement
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
     "PICO.client": pico_client,
-    "PICO.ap": pico_ap,
-    "PICO.server": pico_server,
+    "PICO.ap_time": pico_ap,
+    "PICO.server_time": pico_server,
     
     "powertop": PowerTopMeasurement,
     "ram": RAMMeasurement,
