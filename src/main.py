@@ -32,7 +32,7 @@ def main():
 
     test_suite_name = os.path.splitext(config_filename)[0]
     for experiment in tqdm(experiments):
-        tqdm.write(f"Running experiment: {experiment["test_id"]} ({experiment["experiment_id"]})")
+        tqdm.write(f"Running experiment: {experiment['test_id']} ({experiment['experiment_id']})")
         measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment["test_id"], str(experiment["experiment_id"]))
         os.makedirs(measurement_path, exist_ok=True)
         output = execute_experiment(experiment["devices"], measurement_path, experiment["experiment_id"])
@@ -98,6 +98,7 @@ def validate_config(config_filename, root):
         jsonschema.validate(instance=config_data, schema=schema)
     except jsonschema.ValidationError as e:
         print(f"Configuration file '{config_filename}' is invalid:\n{e.message}")
+        print(f"Path: {' -> '.join(str(p) for p in e.absolute_path) if e.absolute_path else 'root'}")
         exit(1)
 
 
