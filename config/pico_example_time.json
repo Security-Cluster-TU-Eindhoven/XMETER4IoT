@@ -46,7 +46,7 @@
                     "stop_value": 5
                 },
                 {
-                    "name": "attributes",
+                    "name": "nr_of_attributes",
                     "type": "integer",
                     "start_value": 3,
                     "step_value": 1,
@@ -68,7 +68,7 @@
                         {
                             "name": "attributes",
                             "type": "string",
-                            "value": "files/pico_example_time/inputs/depth_test/dev_1/",
+                            "value": "files/pico_example_time/inputs/depth_attr_test/dev_1/",
                             "file": true
                         }
                     ],
@@ -83,7 +83,7 @@
                         {
                             "name": "attributes",
                             "type": "string",
-                            "value": "files/pico_example_time/inputs/depth_test/dev_2/",
+                            "value": "files/pico_example_time/inputs/depth_attr_test/dev_2/",
                             "file": true
                         }
                     ],
