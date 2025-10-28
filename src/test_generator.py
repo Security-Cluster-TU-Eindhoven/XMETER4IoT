@@ -119,8 +119,6 @@ def generate_experiment(connection_config, parameters, device_id, program_path, 
         if param.device == device_id or param.device is None:
             # Add this parameter to this device
             input = param.get_json()
-            if "file" not in input:
-                input["file"] = False
             parameters_json.append(input)
     experiment = {
         "device_id": device_id,
