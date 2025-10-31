@@ -6,3 +6,9 @@
 	path = projects/pico/server
 	url = git@gitlab.tue.nl:security_cluster/attsim/pico-contiki-ng-server.git
 	branch = main
+[submodule "projects/ePPTM/time"]
+	path = projects/ePPTM/time
+	url = https://github.com/DominikRoy/ePPTM
+[submodule "projects/ePPTM/power"]
+	path = projects/ePPTM/power
+	url = https://github.com/DominikRoy/ePPTM
