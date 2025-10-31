@@ -4,3 +4,9 @@
 [submodule "projects/pico/server"]
 	path = projects/pico/server
 	url = git@gitlab.tue.nl:sec/attsim/pico-contiki-ng-server.git
+[submodule "projects/ePPTM/time"]
+	path = projects/ePPTM/time
+	url = https://github.com/DominikRoy/ePPTM
+[submodule "projects/ePPTM/power"]
+	path = projects/ePPTM/power
+	url = https://github.com/DominikRoy/ePPTM
