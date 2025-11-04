@@ -60,6 +60,10 @@ class ConnectUART(Connect):
     def _connect(self):
         try:
             self.connection = Serial(self.path, self.baudrate, timeout=5)
+            time.sleep(0.1)  # Wait for serial port to stabilize
+            # Flush any leftover data in the buffer
+            if self.connection.in_waiting > 0:
+                self.connection.read(self.connection.in_waiting)
         except Exception as e:
             print(f"Failed to connect to {self.path}: {e}")
 
