@@ -70,6 +70,11 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 futures.append(executor.submit(measurement.during_run))
             wait(futures, return_when=ALL_COMPLETED) # Wait for all devices to complete their execution
 
+            # Check for exceptions in futures
+            for future in futures:
+                if future.exception() is not None:
+                    raise future.exception()
+
         # PHASE 6: Finalize measurements
         for measurement in measurements:
             measurement.after_run()
