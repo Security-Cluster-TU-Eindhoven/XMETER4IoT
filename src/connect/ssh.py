@@ -29,7 +29,8 @@ class ConnectSSH(Connect):
         if is_file:
             # scp the file to the device
             with SCPClient(self.client.get_transport()) as scp:
-                scp.put(data, f'/tmp/{data_key}', recursive=is_dir)
+                remote_path = f'/tmp/{data_key}' if is_dir else f'/tmp/{data_key}'
+                scp.put(data, remote_path, recursive=is_dir)
         else:
             # Write the data to stdin using echo and an SSH connection
             command = f'echo {shlex.quote(str(data))} > /tmp/{data_key}'
