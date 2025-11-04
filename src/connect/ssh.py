@@ -20,9 +20,12 @@ class ConnectSSH(Connect):
         (stdin, stdout, stderr) = self.client.exec_command(command)
         # Wait for the command to complete
         stdout.channel.recv_exit_status()
+        
+        stdout_bytes = stdout.read()
+        stderr_bytes = stderr.read()
         stdout.channel.close()
         self._disconnect()
-        return stdout.read().decode('utf-8')
+        return stdout_bytes.decode('utf-8') + "\n==============================================\n" + stderr_bytes.decode('utf-8')
 
     def copy_to(self, data_key, data, is_file, is_dir=True):
         self._connect()
