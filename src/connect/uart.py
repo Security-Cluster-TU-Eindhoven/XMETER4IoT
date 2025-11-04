@@ -17,7 +17,7 @@ class ConnectUART(Connect):
 
     def run(self, command):
         self._connect()
-        self.connection.write(command.encode('utf-8').append(b'\n'))
+        self.connection.write((command + '\n').encode('utf-8'))
         self._wait_for_response([self.accept_command, self.cancel_command], timeout=120)
         self._disconnect()
 
@@ -39,7 +39,7 @@ class ConnectUART(Connect):
     def copy_from(self, data_key):
         self._connect()
         command = f"{self.output_command} {data_key}"
-        self.connection.write(command.encode('utf-8').append(b'\n'))
+        self.connection.write((command + '\n').encode('utf-8'))
         response = self._wait_for_response([self.accept_command, self.cancel_command], timeout=10)
         self._disconnect()
 
@@ -54,7 +54,8 @@ class ConnectUART(Connect):
         if self.clear_command is None:
             return
         self._connect()
-        self.connection.write(f'{self.clear_command} {data_key}'.encode('utf-8').append(b'\n'))
+        command = f'{self.clear_command} {data_key}\n'
+        self.connection.write(command.encode('utf-8'))
         self._disconnect()
 
     def _connect(self):
