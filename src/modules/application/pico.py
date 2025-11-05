@@ -55,31 +55,31 @@ class MeasureClient(Measurement):
             layer_attribute_values.append({"key": key, "value": int(value)})
 
         client_data = {
-            "setup_time_ticks": self._time_setup.strip(),
-            "ticks_per_second_zoul": 128,
+            "setup_time_ticks":             self._time_setup.strip(),
+            "ticks_per_second_zoul":        128,
             "immediate": {
-                "exec_time_ticks": self._data_immediate.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent": self._data_immediate.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received": self._data_immediate.split(';i:')[1].strip(),
-                "final_decision": "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].strip(),
-                "attribute_values": imm_attribute_values
+                "exec_time_ticks":          self._data_immediate.split(';t:')[1].split(';')[0].strip(),
+                "nr_tokens_sent":           self._data_immediate.split(';d:')[1].split(';')[0].strip(),
+                "nr_judgements_received":   self._data_immediate.split(';i:')[1].split(';')[0].strip(),
+                "final_decision":           "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
+                "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].split(';')[0].strip(),
+                "attribute_values":         imm_attribute_values
             },
             "risk": {
-                "exec_time_ticks": self._data_risk.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent": self._data_risk.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received": self._data_risk.split(';i:')[1].strip(),
-                "final_decision": "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_risk.split(';r:')[1].strip(),
-                "attribute_values": risk_attribute_values
+                "exec_time_ticks":          self._data_risk.split(';t:')[1].split(';')[0].strip(),
+                "nr_tokens_sent":           self._data_risk.split(';d:')[1].split(';')[0].strip(),
+                "nr_judgements_received":   self._data_risk.split(';i:')[1].split(';')[0].strip(),
+                "final_decision":           "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
+                "greatest_disclosure_risk": self._data_risk.split(';r:')[1].split(';')[0].strip(),
+                "attribute_values":         risk_attribute_values
             },
             "layer": {
-                "exec_time_ticks": self._data_layer.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent": self._data_layer.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received": self._data_layer.split(';i:')[1].strip(),
-                "final_decision": "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
+                "exec_time_ticks":          self._data_layer.split(';t:')[1].split(';')[0].strip(),
+                "nr_tokens_sent":           self._data_layer.split(';d:')[1].split(';')[0].strip(),
+                "nr_judgements_received":   self._data_layer.split(';i:')[1].strip(),
+                "final_decision":           "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
                 "greatest_disclosure_risk": self._data_layer.split(';r:')[1].strip(),
-                "attribute_values": layer_attribute_values
+                "attribute_values":         layer_attribute_values
             }
         }
 
