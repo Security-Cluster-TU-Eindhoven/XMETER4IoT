@@ -39,19 +39,19 @@ class MeasureClient(Measurement):
         imm_attribute_values = []
         parts = self._data_immediate.split('|')[1:]  # Skip the initial part
         for part in parts:
-            key, value = part.split(';')
+            key, value = part.split(',')
             imm_attribute_values.append({"key": key, "value": int(value)})
 
         risk_attribute_values = []
         parts = self._data_risk.split('|')[1:]  # Skip the initial part
         for part in parts:
-            key, value = part.split(';')
+            key, value = part.split(',')
             risk_attribute_values.append({"key": key, "value": int(value)})
 
         layer_attribute_values = []
         parts = self._data_layer.split('|')[1:]  # Skip the initial part
         for part in parts:
-            key, value = part.split(';')
+            key, value = part.split(',')
             layer_attribute_values.append({"key": key, "value": int(value)})
 
         client_data = {
@@ -107,8 +107,9 @@ class MeasureAP(Measurement):
     def get_measurement(self, output_path):
         try:
             # Retrieve the timing measurement from the AP device.
-            time_data = self._device.copy_from('/etc/time.out')
+            time_data = self._device.copy_from('time.out')
             self._total_time = float(time_data.strip())
+            self._device.cleanup('time.out')
             return True
         except Exception as e:
             print(f"Error retrieving AP timing measurement: {e}")
@@ -161,7 +162,7 @@ class MeasureServer(Measurement):
             self._time_by_layer = float(lines[1].strip())
             self._time_immediate = float(lines[2].strip())
             
-            self._device.clean_up('time.out')
+            self._device.cleanup('time.out')
 
             return True
         except Exception as e:
