@@ -24,7 +24,7 @@ class ConnectSSH(Connect):
         self._disconnect()
         return stdout.read().decode('utf-8')
 
-    def copy_to(self, data_key, data, is_file, is_dir=False):
+    def copy_to(self, data_key, data, is_file, is_dir=True):
         self._connect()
         if is_file:
             # scp the file to the device

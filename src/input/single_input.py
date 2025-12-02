@@ -16,7 +16,8 @@ class SingleInput(Input):
         return {
             "name": self.name,
             "type": self.type,
-            "value": self.value
+            "value": self.value,
+            "file": self.file
         }
     
     def __str__(self):

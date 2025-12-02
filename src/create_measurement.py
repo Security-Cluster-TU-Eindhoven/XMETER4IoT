@@ -4,9 +4,13 @@ from .modules.application.epptm import MeasureClient as epptm_client
 from .modules.application.epptm import MeasureServer as epptm_server
 from .modules.generic.ram import RAMMeasurement
 from .modules.generic.framework_time import FrameworkTimeMeasurement
+from .modules.application.pico import MeasureClient as pico_client, MeasureAP as pico_ap, MeasureServer as pico_server
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
+    "PICO.client": pico_client,
+    "PICO.ap_time": pico_ap,
+    "PICO.server_time": pico_server,
     "epptm.client": epptm_client,
     "epptm.server": epptm_server,
     "powertop": PowerTopMeasurement,
@@ -14,7 +18,16 @@ measurements = {
     "framework_time": FrameworkTimeMeasurement
 }
 
+
 def create_measurement(config, device_id, experiment_id):
+    """
+    Create a measurement instance.
+
+    :param config: The measurement configuration.
+    :param device_id: The unique identifier of the device.
+    :param experiment_id: The unique identifier of the experiment.
+    :return: A measurement instance.
+    """
     class_name = config["name"]
     if class_name not in measurements:
         raise ValueError(f"Measurement '{class_name}' is not supported.")
