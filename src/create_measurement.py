@@ -1,18 +1,22 @@
 from .modules.generic.powertop import PowerTopMeasurement
 from .modules.application.example_app import MeasureTime as example_app_time
 from .modules.application.pico import MeasureClient as pico_client, MeasureAP as pico_ap, MeasureServer as pico_server
-from .modules.application.epptm import MeasureTime as epptm_time
+from .modules.application.epptm import MeasureClient as epptm_client
+from .modules.application.epptm import MeasureServer as epptm_server
 from .modules.generic.ram import RAMMeasurement
+from .modules.generic.framework_time import FrameworkTimeMeasurement
 
 measurements = {
     "ExampleApp.time_measurement": example_app_time,
     "PICO.client": pico_client,
     "PICO.ap_time": pico_ap,
     "PICO.server_time": pico_server,
-    "epptm.time": epptm_time,
-    
+    "epptm.client": epptm_client,
+    "epptm.server": epptm_server,
+
     "powertop": PowerTopMeasurement,
-    "ram": RAMMeasurement
+    "ram": RAMMeasurement,
+    "framework_time": FrameworkTimeMeasurement
 }
 
 def create_measurement(config, device_id, experiment_id):

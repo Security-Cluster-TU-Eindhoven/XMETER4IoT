@@ -25,7 +25,7 @@ def generate_messages(input_path):
 
     return inputs
 
-class MeasureTime(Measurement):
+class MeasureServer(Measurement):
     def prepare(self):
         # Enable the measurement of server time by setting a config option.
         #self._device.copy_to('time_enable', '1', is_file=False)
@@ -42,9 +42,76 @@ class MeasureTime(Measurement):
     def get_measurement(self, output_path):
         try:
             # Retrieve the time measurement from the device.
-            #self._time = self._device.copy_from('time.out')
-            # Turn off the time measurement again.
-            #self._device.copy_to('time.conf', '0', is_file=False)
+            space_data = self._device.copy_from('benchmarkcollisions_server_exppc_space_DR_trunc_RPI_cov9.txt')
+           
+            if len(space_data.strip()) == 0:
+                return False
+
+            # Save the CSV output to file
+            with open(f"{output_path}/server.space.measurement.csv", "w") as f:
+                f.write(space_data)
+
+            time_data = self._device.copy_from('benchmarkcollisions_server_exppc_time_DR_trunc_RPI_cov9.txt')
+           
+            if len(time_data.strip()) == 0:
+                return False
+
+            # Save the CSV output to file
+            with open(f"{output_path}/server.time.measurement.csv", "w") as f:
+                f.write(time_data)
+
+            return True
+        except Exception as e:
+            print(f"Error retrieving time measurement: {e}")
+            return False
+
+    def get_clean_output(self, output_path):
+        """
+        Returns the time measurement as a string.
+        :return: The time measurement as a string.
+        """
+        if hasattr(self, '_time'):
+            output = self._config.copy()
+            output['output'] = self._time.strip()
+            return output
+        else:
+            raise ValueError("Measurement has not been performed yet. Call get_measurement first.")
+
+class MeasureClient(Measurement):
+    def prepare(self):
+        # Enable the measurement of server time by setting a config option.
+        #self._device.copy_to('time_enable', '1', is_file=False)
+        return
+
+    def during_run(self):
+        # Nothing to do.
+        return
+
+    def after_run(self):
+        # Nothing to do, built into the server.
+        return
+
+    def get_measurement(self, output_path):
+        try:
+            # Retrieve the time measurement from the device.
+            space_data = self._device.copy_from('benchmarkcollisions_client_explap_space_MD_full_ramv9.txt')
+           
+            if len(space_data.strip()) == 0:
+                return False
+
+            # Save the CSV output to file
+            with open(f"{output_path}/client.space.measurement.csv", "w") as f:
+                f.write(space_data)
+            
+            time_data = self._device.copy_from('benchmarkcollisions_client_explap_time_MD_full_ramv9.txt')
+           
+            if len(time_data.strip()) == 0:
+                return False
+
+            # Save the CSV output to file
+            with open(f"{output_path}/client.time.measurement.csv", "w") as f:
+                f.write(time_data)
+
             return True
         except Exception as e:
             print(f"Error retrieving time measurement: {e}")
