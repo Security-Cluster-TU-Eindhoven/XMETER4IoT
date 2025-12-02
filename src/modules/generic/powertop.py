@@ -6,14 +6,14 @@ class PowerTopMeasurement(Measurement):
     def __init__(self, config, device_id, experiment_id):
         super().__init__(config, device_id, experiment_id)
 
-        if "duration_path" in self.config:
+        if "duration_path" in self._config:
             # Read duration from path
-            offset = self.config.get("duration", 0.0)
-            file = self.config["duration_path"] + f"/{self._experiment_id}/dev_{self._device_id}/framework_time.out"
+            offset = self._config.get("duration", 0.0)
+            file = self._config["duration_path"] + f"/{self._experiment_id}/dev_{self._device_id}/framework_time.out"
             with open(file, "r") as f:
                 self._duration = float(f.read().strip()) + offset
         else:
-            self._duration = self.config["duration"]  # Duration in seconds
+            self._duration = self._config["duration"]  # Duration in seconds
 
     def prepare(self):
         pass

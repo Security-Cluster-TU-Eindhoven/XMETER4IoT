@@ -25,17 +25,17 @@ def main():
         validate_config(config_filename, root)
 
     # Parse the configuration file
-    test_suite_name = os.path.splitext(config_filename)[0]
-    experiment_path = generate_experiments(config_filename, root, test_suite_name)
+    experiment_path = generate_experiments(config_filename)
     
     # Extract experiments, run them one by one
     experiments = load_experiments(experiment_path)
 
+    test_suite_name = os.path.splitext(config_filename)[0]
     for experiment in tqdm(experiments):
-        tqdm.write(f"Running experiment: {experiment["test_id"]} ({experiment["experiment_id"]})")
+        tqdm.write(f"Running experiment: {experiment['test_id']} ({experiment['experiment_id']})")
         measurement_path = os.path.join(root, "files", test_suite_name, "measurements", experiment["test_id"], str(experiment["experiment_id"]))
         os.makedirs(measurement_path, exist_ok=True)
-        output = execute_experiment(experiment["devices"], measurement_path)
+        output = execute_experiment(experiment["devices"], measurement_path, experiment["experiment_id"])
         experiment_result = {
             "test_id": experiment["test_id"],
             "experiment_id": experiment["experiment_id"],
@@ -98,10 +98,11 @@ def validate_config(config_filename, root):
         jsonschema.validate(instance=config_data, schema=schema)
     except jsonschema.ValidationError as e:
         print(f"Configuration file '{config_filename}' is invalid:\n{e.message}")
+        print(f"Path: {' -> '.join(str(p) for p in e.absolute_path) if e.absolute_path else 'root'}")
         exit(1)
 
 
-def generate_experiments(config_filename, root_path, test_suite_name):
+def generate_experiments(config_filename):
     """
     Generate experiments based on the configuration.
     This function will read the configuration file and generate experiments accordingly.
@@ -128,8 +129,9 @@ def generate_experiments(config_filename, root_path, test_suite_name):
 
     # Generate experiments based on the configuration
     experiments = []
+    test_suite_name = os.path.splitext(config_filename)[0]
     for test in tests:
-        test_input_path = os.path.join(root_path, "files", test_suite_name, "inputs", test["test_id"])
+        test_input_path = os.path.join(os.path.dirname(__file__), "..", "files", test_suite_name, "inputs", test["test_id"])
         experiments += generate_one_test(devices, test, test_input_path)
 
     with open(experiment_path, "w") as out_f:
