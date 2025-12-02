@@ -27,6 +27,22 @@ def generate_messages(input_path):
 
 
 class MeasureServer(Measurement):
+   
+    def prepare(self):
+        # Enable the measurement of server time by setting a config option.
+        #self._device.copy_to('time_enable', '1', is_file=False)
+        return
+
+    def during_run(self):
+        # Nothing to do.
+        return
+
+    def after_run(self):
+        # Nothing to do, built into the server.
+        return
+
+    def get_measurement(self, output_path):
+        try:
 
             space_data = self._device.copy_from('benchmarkcollisions_server_exppc_space_DR_trunc_RPI_cov9.txt')
            
