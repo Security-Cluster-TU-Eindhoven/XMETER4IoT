@@ -28,7 +28,7 @@ class PowerTopMeasurement(Measurement):
         pass
     
     def get_measurement(self, output_path):
-        powertop_csv = self._device.copy_from("powertop.measurement")
+        powertop_csv = self._device.copy_from("powertop.measurement.out")
 
         # In some cases powertop might not have produced any output, redo the measurement
         if len(powertop_csv.strip()) == 0:
