@@ -4,6 +4,8 @@ This file provides various tools to execute a list of experiments.
 
 from concurrent.futures import ALL_COMPLETED, ThreadPoolExecutor, wait
 
+from tqdm import tqdm
+
 from .connect.create_connection import create_connection
 from .create_measurement import create_measurement
 import os
@@ -89,6 +91,8 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
             if not measurement_success:
                 # If any measurement fails, we will re-run the experiment
                 # to ensure all measurements are successful.
+                measurement_name = measurement._config["name"]
+                tqdm.write(f"Measurement '{measurement_name}' failed for device {device_id}. Restarting experiment...")
                 success = False
                 break
 
