@@ -1,11 +1,7 @@
 from .input import Input
 from .single_input import SingleInput
+from .create_input_function import create_input_function
 
-from ..modules.application.example_app import generate_messages as example_app_generate_messages
-
-input_functions = {
-    "ExampleApp.generate_inputs": example_app_generate_messages,
-}
 
 class FunctionInput(Input):
     def __init__(self, name, type, file, input_path, device, generator, *args, **kwargs):
@@ -14,7 +10,8 @@ class FunctionInput(Input):
         self.input_path = input_path
 
     def generate_all_values(self):
-        values = input_functions[self.generator_name](self.input_path)
+        input_function = create_input_function(self.generator_name, self.input_path)
+        values = input_function.generate()
 
         permutations = []
         for value in values:

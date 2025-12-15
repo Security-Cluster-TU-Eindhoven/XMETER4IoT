@@ -243,7 +243,7 @@ For UART connections, you will receive these inputs from the framework using the
 
 ### Programmatically Generating Inputs
 
-For complex input generation (e.g., test data, workloads), create a generator function.
+For complex input generation (e.g., test data, workloads), create an input generator class.
 
 #### Step-by-Step Guide
 
@@ -252,43 +252,58 @@ For complex input generation (e.g., test data, workloads), create a generator fu
 ```python
 # src/modules/application/myapp.py
 
-def generate_test_data(input_path):
+from ...input.input_function import InputFunction
+
+class GenerateTestData(InputFunction):
     """
     Generate test data files for the application.
-    
-    :param input_path: Directory where generated files should be stored
-    :return: List of file paths to the generated data
+    Extends InputFunction to produce input values for experiments.
     """
-    import os
     
-    # Create the input directory if it doesn't exist
-    os.makedirs(input_path, exist_ok=True)
-    
-    # Generate your data
-    file_paths = []
-    for dataset_size in [100, 1000, 10000]:
-        filename = os.path.join(input_path, f'data_{dataset_size}.txt')
+    def __init__(self, input_path):
+        """
+        Initialize the generator.
         
-        # Generate or fetch your test data
-        with open(filename, 'w') as f:
-            for i in range(dataset_size):
-                f.write(f"{i}\n")
-        
-        file_paths.append(filename)
+        :param input_path: Directory where generated files should be stored
+        """
+        super().__init__(input_path)
     
-    return file_paths
+    def generate(self):
+        """
+        Generate test data files.
+        
+        :return: List of file paths to the generated data
+        """
+        import os
+        
+        # Create the input directory if it doesn't exist
+        os.makedirs(self._input_path, exist_ok=True)
+        
+        # Generate your data
+        file_paths = []
+        for dataset_size in [100, 1000, 10000]:
+            filename = os.path.join(self._input_path, f'data_{dataset_size}.txt')
+            
+            # Generate or fetch your test data
+            with open(filename, 'w') as f:
+                for i in range(dataset_size):
+                    f.write(f"{i}\n")
+            
+            file_paths.append(filename)
+        
+        return file_paths
 ```
 
 See [`src/modules/application/example_app.py`](src/modules/application/example_app.py) for a complete example.
 
-**2. Register the function in `src/input/function_input.py`:**
+**2. Register the class in `src/input/create_input_function.py`:**
 
 ```python
-from ..modules.application.myapp import generate_test_data as myapp_generate_test_data
+from ..modules.application.myapp import GenerateTestData as myapp_generate_test_data
 
 input_functions = {
     "ExampleApp.generate_inputs": example_app_generate_messages,
-    "MyApp.generate_test_data": myapp_generate_test_data,  # Add your function here
+    "MyApp.generate_test_data": myapp_generate_test_data,  # Add your class here
 }
 ```
 
@@ -318,6 +333,7 @@ The `"file": true` flag tells the framework:
 - **Performance**: Generator functions run once at test start, then results are reused
 - **File handling**: If `"file": false`, the generator output is passed as a string value
 - **Naming convention**: Use your application name as a prefix: `MyApp.function_name`
+- **Class structure**: Your generator class must extend `InputFunction` and implement the `generate()` method
 
 ### Input Types Detail
 
