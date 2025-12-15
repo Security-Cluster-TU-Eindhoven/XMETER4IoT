@@ -94,7 +94,6 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 measurement_name = measurement._config["name"]
                 tqdm.write(f"Measurement '{measurement_name}' failed for device {device_id}. Restarting experiment...")
                 success = False
-                break
 
         # PHASE 8: Cleanup inputs and measurements on devices
         for device in config:
