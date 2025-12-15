@@ -3,8 +3,8 @@ from time import time
 from ...measurement import Measurement
 
 class FrameworkTimeMeasurement(Measurement):
-    def __init__(self, config, device, run_command, experiment_id):
-        super().__init__(config, device, run_command, experiment_id)
+    def __init__(self, config, device_id, experiment_id):
+        super().__init__(config, device_id, experiment_id)
 
     def prepare(self):
         pass
