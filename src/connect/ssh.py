@@ -20,20 +20,20 @@ class ConnectSSH(Connect):
         (stdin, stdout, stderr) = self.client.exec_command(command)
         # Wait for the command to complete
         stdout.channel.recv_exit_status()
+        
         stdout_bytes = stdout.read()
         stderr_bytes = stderr.read()
-
         stdout.channel.close()
         self._disconnect()
-
-        return stdout_bytes.decode('utf-8') + "\n======\n" + stderr_bytes.decode('utf-8')
+        return stdout_bytes.decode('utf-8') + "\n==============================================\n" + stderr_bytes.decode('utf-8')
 
     def copy_to(self, data_key, data, is_file, is_dir=True):
         self._connect()
         if is_file:
             # scp the file to the device
             with SCPClient(self.client.get_transport()) as scp:
-                scp.put(data, f'/tmp/{data_key}', recursive=is_dir)
+                remote_path = f'/tmp/{data_key}' if is_dir else f'/tmp/{data_key}'
+                scp.put(data, remote_path, recursive=is_dir)
         else:
             # Write the data to stdin using echo and an SSH connection
             command = f'echo {shlex.quote(str(data))} > /tmp/{data_key}'

@@ -7,9 +7,10 @@ This guide helps you use the IoT Testing Framework to systematically test your I
 1. [Framework Concept](#framework-concept)
 2. [Configuration](#configuration)
 3. [Inputs](#inputs)
-4. [Measurements](#measurements)
-5. [Output Structure](#output-structure)
-6. [Common Pitfalls](#common-pitfalls)
+4. [Experiment Modifiers](#experiment-modifiers)
+5. [Measurements](#measurements)
+6. [Output Structure](#output-structure)
+7. [Common Pitfalls](#common-pitfalls)
 
 ---
 
@@ -243,7 +244,7 @@ For UART connections, you will receive these inputs from the framework using the
 
 ### Programmatically Generating Inputs
 
-For complex input generation (e.g., test data, workloads), create a generator function.
+For complex input generation (e.g., test data, workloads), create an input generator class.
 
 #### Step-by-Step Guide
 
@@ -252,43 +253,58 @@ For complex input generation (e.g., test data, workloads), create a generator fu
 ```python
 # src/modules/application/myapp.py
 
-def generate_test_data(input_path):
+from ...input.input_function import InputFunction
+
+class GenerateTestData(InputFunction):
     """
     Generate test data files for the application.
-    
-    :param input_path: Directory where generated files should be stored
-    :return: List of file paths to the generated data
+    Extends InputFunction to produce input values for experiments.
     """
-    import os
     
-    # Create the input directory if it doesn't exist
-    os.makedirs(input_path, exist_ok=True)
-    
-    # Generate your data
-    file_paths = []
-    for dataset_size in [100, 1000, 10000]:
-        filename = os.path.join(input_path, f'data_{dataset_size}.txt')
+    def __init__(self, input_path):
+        """
+        Initialize the generator.
         
-        # Generate or fetch your test data
-        with open(filename, 'w') as f:
-            for i in range(dataset_size):
-                f.write(f"{i}\n")
-        
-        file_paths.append(filename)
+        :param input_path: Directory where generated files should be stored
+        """
+        super().__init__(input_path)
     
-    return file_paths
+    def generate(self):
+        """
+        Generate test data files.
+        
+        :return: List of file paths to the generated data
+        """
+        import os
+        
+        # Create the input directory if it doesn't exist
+        os.makedirs(self._input_path, exist_ok=True)
+        
+        # Generate your data
+        file_paths = []
+        for dataset_size in [100, 1000, 10000]:
+            filename = os.path.join(self._input_path, f'data_{dataset_size}.txt')
+            
+            # Generate or fetch your test data
+            with open(filename, 'w') as f:
+                for i in range(dataset_size):
+                    f.write(f"{i}\n")
+            
+            file_paths.append(filename)
+        
+        return file_paths
 ```
 
 See [`src/modules/application/example_app.py`](src/modules/application/example_app.py) for a complete example.
 
-**2. Register the function in `src/input/function_input.py`:**
+**2. Register the class in `src/input/create_input_function.py`:**
 
 ```python
-from ..modules.application.myapp import generate_test_data as myapp_generate_test_data
+from ..modules.application.myapp import GenerateTestData as myapp_generate_test_data
 
 input_functions = {
     "ExampleApp.generate_inputs": example_app_generate_messages,
-    "MyApp.generate_test_data": myapp_generate_test_data,  # Add your function here
+    "MyApp.generate_test_data": myapp_generate_test_data,  # Add your class here
 }
 ```
 
@@ -318,6 +334,7 @@ The `"file": true` flag tells the framework:
 - **Performance**: Generator functions run once at test start, then results are reused
 - **File handling**: If `"file": false`, the generator output is passed as a string value
 - **Naming convention**: Use your application name as a prefix: `MyApp.function_name`
+- **Class structure**: Your generator class must extend `InputFunction` and implement the `generate()` method
 
 ### Input Types Detail
 
@@ -325,6 +342,206 @@ For more information on each input type, see:
 - [Single Values](config/README.md) - Constant parameters
 - [Array Values](config/README.md) - Multiple discrete values
 - [Step Ranges](config/README.md) - Numeric sequences
+
+---
+
+## Experiment Modifiers
+
+### Overview
+
+Experiment Modifiers provide a powerful API to directly interact with and transform experiment definitions after they are generated. They allow you to programmatically modify any aspect of an experiment before execution.
+
+Use cases include:
+- **Synchronizing inputs** between multiple devices (e.g., making sure a client sends to the same server address)
+- **Adding computed parameters** based on other parameters
+- **Modifying run commands** dynamically
+- **Implementing complex experimental logic** that can't be expressed declaratively
+
+### How It Works
+
+1. After the framework generates all parameter permutations for a test, it passes each experiment through the registered modifiers
+2. Modifiers are applied **in the order specified** in the configuration array
+3. Each modifier receives the complete experiment dictionary and returns a (potentially modified) version
+4. The modified experiment is then executed by the framework
+
+```
+Parameter Permutation → Experiment Dict → Modifier 1 → Modifier 2 → ... → Execution
+```
+
+### Experiment Dictionary Structure
+
+When implementing a modifier, you receive the full experiment dictionary:
+
+```python
+{
+    "test_id": "my_test",
+    "experiment_id": 1,
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {"type": "ssh", "host": "192.168.1.10", ...},
+            "program_path": "projects/myapp",
+            "run_command": "./run.sh",
+            "inputs": [
+                {"name": "depth", "value": 5, "file": false},
+                {"name": "data", "value": "/path/to/data.txt", "file": true}
+            ],
+            "measurements": [{"name": "ram", "frequency": 1}]
+        },
+        {
+            "device_id": 2,
+            "connection": {"type": "ssh", "host": "192.168.1.11", ...},
+            ...
+        }
+    ]
+}
+```
+
+You can modify any part of this structure. Validity of the output is your responsibility.
+
+### Step-by-Step Guide
+
+**1. Create the modifier class:**
+
+Create a file in `src/modules/application/` (e.g., `myapp.py`):
+
+```python
+from ...experiment_modifier import ExperimentModifier
+
+class SyncServerAddress(ExperimentModifier):
+    """
+    Synchronizes the server address input across all client devices.
+    Takes the server's connection host and adds it as an input to all clients.
+    """
+    
+    def __init__(self):
+        """
+        Initialize the modifier.
+        Override if you need configuration.
+        """
+        super().__init__()
+    
+    def modify(self, experiment):
+        """
+        Modify the experiment by synchronizing server addresses.
+        
+        :param experiment: The complete experiment dictionary
+        :return: Modified experiment dictionary
+        """
+        # Find the server device (device_id = 1 in this example)
+        server_device = None
+        for device in experiment["devices"]:
+            if device["device_id"] == 1:
+                server_device = device
+                break
+        
+        if server_device is None:
+            return experiment  # No server found, return unchanged
+        
+        # Get the server's IP from its connection config
+        server_ip = server_device["connection"].get("host", "localhost")
+        
+        # Add server_ip as an input to all other devices (clients)
+        for device in experiment["devices"]:
+            if device["device_id"] != 1:
+                # Add the server address input
+                device["inputs"].append({
+                    "name": "server_address",
+                    "value": server_ip,
+                    "file": False
+                })
+        
+        return experiment
+```
+
+**2. Register the modifier:**
+
+Edit `src/create_experiment_modifier.py`:
+
+```python
+from .modules.application.myapp import SyncServerAddress
+
+experiment_modifiers = {
+    "MyApp.sync_server_address": SyncServerAddress,
+}
+```
+
+**3. Use in configuration:**
+
+```json
+{
+    "test_id": "client_server_test",
+    "repetitions": 5,
+    "experiment_modifiers": ["MyApp.sync_server_address"],
+    "global_parameters": [...],
+    "active_devices": [...]
+}
+```
+
+### Chaining Multiple Modifiers
+
+You can apply multiple modifiers in sequence:
+
+```json
+{
+    "experiment_modifiers": [
+        "MyApp.sync_server_address",
+        "MyApp.add_timestamp",
+        "MyApp.configure_logging"
+    ]
+}
+```
+
+Modifiers are applied **left-to-right**. Each modifier receives the output of the previous one.
+
+### Advanced Example: Cross-Device Input Synchronization
+
+Here's a more complex example that syncs inputs between devices:
+
+```python
+from ...experiment_modifier import ExperimentModifier
+
+class SyncInputsAcrossDevices(ExperimentModifier):
+    """
+    Copies specific inputs from one device to another.
+    Useful when a client needs to know what data the server is expecting.
+    """
+    
+    def __init__(self):
+        super().__init__()
+        # Configuration: (source_device_id, target_device_id, input_names)
+        self.sync_rules = [
+            (1, 2, ["expected_key", "session_id"]),  # Copy from device 1 to device 2
+        ]
+    
+    def modify(self, experiment):
+        devices_by_id = {d["device_id"]: d for d in experiment["devices"]}
+        
+        for source_id, target_id, input_names in self.sync_rules:
+            if source_id not in devices_by_id or target_id not in devices_by_id:
+                continue
+            
+            source = devices_by_id[source_id]
+            target = devices_by_id[target_id]
+            
+            for input_name in input_names:
+                # Find the input in the source device
+                for inp in source["inputs"]:
+                    if inp["name"] == input_name:
+                        # Add a copy to the target device
+                        target["inputs"].append(inp.copy())
+                        break
+        
+        return experiment
+```
+
+### Key Considerations
+
+- **Validation**: The framework does not validate modifier output. Ensure your modified experiment is valid.
+- **Idempotency**: Design modifiers to be idempotent if possible (running twice produces the same result).
+- **Order matters**: If modifier B depends on changes from modifier A, list A first in the array.
+- **Debugging**: Check `config/experiments/{config}.json` to see the final experiment definitions after modifiers are applied.
+- **Naming convention**: Use `ApplicationName.modifier_name` for application-specific modifiers.
 
 ---
 

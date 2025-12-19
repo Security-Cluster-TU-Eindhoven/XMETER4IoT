@@ -39,47 +39,47 @@ class MeasureClient(Measurement):
         imm_attribute_values = []
         parts = self._data_immediate.split('|')[1:]  # Skip the initial part
         for part in parts:
-            key, value = part.split(';')
+            key, value = part.split(',')
             imm_attribute_values.append({"key": key, "value": int(value)})
 
         risk_attribute_values = []
         parts = self._data_risk.split('|')[1:]  # Skip the initial part
         for part in parts:
-            key, value = part.split(';')
+            key, value = part.split(',')
             risk_attribute_values.append({"key": key, "value": int(value)})
 
         layer_attribute_values = []
         parts = self._data_layer.split('|')[1:]  # Skip the initial part
         for part in parts:
-            key, value = part.split(';')
+            key, value = part.split(',')
             layer_attribute_values.append({"key": key, "value": int(value)})
 
         client_data = {
-            "setup_time_ticks": self._time_setup.strip(),
-            "ticks_per_second_zoul": 128,
+            "setup_time_ticks":             self._time_setup.strip(),
+            "ticks_per_second_zoul":        128,
             "immediate": {
-                "exec_time_ticks": self._data_immediate.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent": self._data_immediate.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received": self._data_immediate.split(';i:')[1].strip(),
-                "final_decision": "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].strip(),
-                "attribute_values": imm_attribute_values
+                "exec_time_ticks":          self._data_immediate.split(';t:')[1].split(';')[0].strip(),
+                "nr_tokens_sent":           self._data_immediate.split(';d:')[1].split(';')[0].strip(),
+                "nr_judgements_received":   self._data_immediate.split(';i:')[1].split(';')[0].strip(),
+                "final_decision":           "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
+                "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].split(';')[0].strip(),
+                "attribute_values":         imm_attribute_values
             },
             "risk": {
-                "exec_time_ticks": self._data_risk.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent": self._data_risk.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received": self._data_risk.split(';i:')[1].strip(),
-                "final_decision": "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_risk.split(';r:')[1].strip(),
-                "attribute_values": risk_attribute_values
+                "exec_time_ticks":          self._data_risk.split(';t:')[1].split(';')[0].strip(),
+                "nr_tokens_sent":           self._data_risk.split(';d:')[1].split(';')[0].strip(),
+                "nr_judgements_received":   self._data_risk.split(';i:')[1].split(';')[0].strip(),
+                "final_decision":           "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
+                "greatest_disclosure_risk": self._data_risk.split(';r:')[1].split(';')[0].strip(),
+                "attribute_values":         risk_attribute_values
             },
             "layer": {
-                "exec_time_ticks": self._data_layer.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent": self._data_layer.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received": self._data_layer.split(';i:')[1].strip(),
-                "final_decision": "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
+                "exec_time_ticks":          self._data_layer.split(';t:')[1].split(';')[0].strip(),
+                "nr_tokens_sent":           self._data_layer.split(';d:')[1].split(';')[0].strip(),
+                "nr_judgements_received":   self._data_layer.split(';i:')[1].strip(),
+                "final_decision":           "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
                 "greatest_disclosure_risk": self._data_layer.split(';r:')[1].strip(),
-                "attribute_values": layer_attribute_values
+                "attribute_values":         layer_attribute_values
             }
         }
 
@@ -107,8 +107,9 @@ class MeasureAP(Measurement):
     def get_measurement(self, output_path):
         try:
             # Retrieve the timing measurement from the AP device.
-            time_data = self._device.copy_from('/etc/time.out')
+            time_data = self._device.copy_from('time.out')
             self._total_time = float(time_data.strip())
+            self._device.cleanup('time.out')
             return True
         except Exception as e:
             print(f"Error retrieving AP timing measurement: {e}")
@@ -161,7 +162,7 @@ class MeasureServer(Measurement):
             self._time_by_layer = float(lines[1].strip())
             self._time_immediate = float(lines[2].strip())
             
-            self._device.clean_up('time.out')
+            self._device.cleanup('time.out')
 
             return True
         except Exception as e:

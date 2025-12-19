@@ -17,8 +17,8 @@ class ConnectUART(Connect):
 
     def run(self, command):
         self._connect()
-        self.connection.write(command.encode('utf-8').append(b'\n'))
-        self._wait_for_response([self.accept_command, self.cancel_command])
+        self.connection.write((command + '\n').encode('utf-8'))
+        self._wait_for_response([self.accept_command, self.cancel_command], timeout=120)
         self._disconnect()
 
     def copy_to(self, data_key, data, is_file):
@@ -31,7 +31,7 @@ class ConnectUART(Connect):
             raw_data = data
         command = f"{self.input_command} {data_key} {raw_data}"
         self.connection.write((command + '\n').encode('utf-8'))
-        response = self._wait_for_response([self.accept_command, self.cancel_command])
+        response = self._wait_for_response([self.accept_command, self.cancel_command], timeout=10)
         self._disconnect()
         if self.cancel_command in response:
             raise Exception("Failed to copy data: Cancelled by device.")
@@ -39,8 +39,8 @@ class ConnectUART(Connect):
     def copy_from(self, data_key):
         self._connect()
         command = f"{self.output_command} {data_key}"
-        self.connection.write(command.encode('utf-8').append(b'\n'))
-        response = self._wait_for_response([self.accept_command, self.cancel_command])
+        self.connection.write((command + '\n').encode('utf-8'))
+        response = self._wait_for_response([self.accept_command, self.cancel_command], timeout=10)
         self._disconnect()
 
         # Take all data before the accept or cancel command
@@ -54,12 +54,17 @@ class ConnectUART(Connect):
         if self.clear_command is None:
             return
         self._connect()
-        self.connection.write(f'{self.clear_command} {data_key}'.encode('utf-8').append(b'\n'))
+        command = f'{self.clear_command} {data_key}\n'
+        self.connection.write(command.encode('utf-8'))
         self._disconnect()
 
     def _connect(self):
         try:
             self.connection = Serial(self.path, self.baudrate, timeout=5)
+            time.sleep(0.1)  # Wait for serial port to stabilize
+            # Flush any leftover data in the buffer
+            if self.connection.in_waiting > 0:
+                self.connection.read(self.connection.in_waiting)
         except Exception as e:
             print(f"Failed to connect to {self.path}: {e}")
 
@@ -67,17 +72,23 @@ class ConnectUART(Connect):
         self.connection.close()
         self.connection = None
 
-    def _wait_for_response(self, possible_responses):
+    def _wait_for_response(self, possible_responses, timeout=10):
         """
         Wait for a specific response from the device.
         """
         data = ""
+        start_time = time.time()
+        
         while True:
+            if time.time() - start_time > timeout:
+                print(data)
+                raise TimeoutError(f"No response after {timeout}s. Received so far: \n{data}")
+            
             if self.connection.in_waiting > 0:
                 response = self.connection.read(self.connection.in_waiting).decode('utf-8')
                 data += response
                 for possible_response in possible_responses:
-                    if possible_response in response:
+                    if possible_response in data:  # Check accumulated data, not just new response
                         return data
             else:
                 time.sleep(0.01) # Sleep 10ms to reduce busy waiting

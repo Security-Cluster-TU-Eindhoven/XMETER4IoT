@@ -72,6 +72,11 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
                 futures.append(executor.submit(measurement.during_run))
             wait(futures, return_when=ALL_COMPLETED) # Wait for all devices to complete their execution
 
+            # Check for exceptions in futures
+            for future in futures:
+                if future.exception() is not None:
+                    raise future.exception()
+
         # PHASE 6: Finalize measurements
         for measurement in measurements:
             measurement.after_run()
@@ -86,9 +91,9 @@ def execute_experiment(config, measurement_path_prefix, experiment_id):
             if not measurement_success:
                 # If any measurement fails, we will re-run the experiment
                 # to ensure all measurements are successful.
-                tqdm.write(f"Measurement {measurement._config['name']} failed for device {device_id}. Restarting experiment...")
+                measurement_name = measurement._config["name"]
+                tqdm.write(f"Measurement '{measurement_name}' failed for device {device_id}. Restarting experiment...")
                 success = False
-                #break
 
         # PHASE 8: Cleanup inputs and measurements on devices
         for device in config:

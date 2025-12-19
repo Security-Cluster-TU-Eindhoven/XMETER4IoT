@@ -2,6 +2,7 @@ import json
 from itertools import product
 
 from .input.input_generator import generate_input
+from .create_experiment_modifier import apply_experiment_modifiers
 
 """
 This file provides various tools to convert the config file provided by the user
@@ -28,6 +29,9 @@ def generate_one_test(devices, test_config, test_input_path):
     # Repeat this experiment if specified
     repetitions = test_config.get("repetitions", 1)
 
+    # Get experiment modifiers (if any)
+    modifier_names = test_config.get("experiment_modifiers", [])
+
     experiments = []
     idx = 1
 
@@ -51,6 +55,9 @@ def generate_one_test(devices, test_config, test_input_path):
             "experiment_id": idx,
             "devices": active_dev_params
         }
+
+        # Apply experiment modifiers (if any)
+        experiment = apply_experiment_modifiers(experiment, modifier_names)
 
         for _ in range(repetitions):
             experiment["experiment_id"] = idx

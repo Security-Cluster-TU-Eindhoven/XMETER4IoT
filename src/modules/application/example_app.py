@@ -1,29 +1,37 @@
-from ...measurement import Measurement
+import os
 
-def generate_messages(input_path):
-    # Note: normally it would make sense to generate these message dynamically.
-    messages = [ 
-        'Get off your shirts and wait for further instructions!',
-        'How much is the fish?',
-        'It\'s nice to be important, but it\'s more important to be nice!',
-        'Respect to the man in the ice cream van!',
-        'To jump or not to jump, that is the question.'
+from ...measurement import Measurement
+from ...input.input_function import InputFunction
+
+
+class GenerateMessages(InputFunction):
+    """Generates sample message files for testing."""
+    
+    def __init__(self, input_path):
+        super().__init__(input_path)
+
+    def generate(self):
+        # Note: normally it would make sense to generate these message dynamically.
+        messages = [ 
+            'Get off your shirts and wait for further instructions!',
+            'How much is the fish?',
+            'It\'s nice to be important, but it\'s more important to be nice!',
+            'Respect to the man in the ice cream van!',
+            'To jump or not to jump, that is the question.'
         ]
 
-    # Write them to file
-    import os
+        # Write them to file
+        if not os.path.exists(self._input_path):
+            os.makedirs(self._input_path)
 
-    if not os.path.exists(input_path):
-        os.makedirs(input_path)
+        inputs = []
+        for i, message in enumerate(messages):
+            filename = os.path.join(self._input_path, f'message_{i}.txt')
+            with open(filename, 'a') as f:
+                f.write(message + '\n')
+            inputs.append(filename)
 
-    inputs = []
-    for i, message in enumerate(messages):
-        filename = os.path.join(input_path, f'message_{i}.txt')
-        with open(filename, 'a') as f:
-            f.write(message + '\n')
-        inputs.append(filename)
-
-    return inputs
+        return inputs
 
 class MeasureTime(Measurement):
     def __init__(self, config, device_id, experiment_id):
