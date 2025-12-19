@@ -32,10 +32,14 @@ class PowerTopMeasurement(Measurement):
 
         # In some cases powertop might not have produced any output, redo the measurement
         if len(powertop_csv.strip()) == 0:
+            print("Empty powertop file")
             return False
 
         # Save the CSV output to file
         with open(f"{output_path}/powertop.measurement.csv", "w") as f:
+            print("####################################")
+            print(powertop_csv)
+            print("####################################")
             f.write(powertop_csv)
 
         return True

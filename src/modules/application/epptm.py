@@ -72,12 +72,10 @@ class MeasureServer(Measurement):
         Returns the time measurement as a string.
         :return: The time measurement as a string.
         """
-        if hasattr(self, '_time'):
-            output = self._config.copy()
-            output['output'] = self._time.strip()
-            return output
-        else:
-            raise ValueError("Measurement has not been performed yet. Call get_measurement first.")
+        results = self._config.copy()
+        results["space_csv_file"] = output_path + "/server.space.measurement.csv"
+        results["time_csv_file"] = output_path + "/server.time.measurement.csv"
+        return results
 
 class MeasureClient(Measurement):
     def prepare(self):
@@ -124,9 +122,7 @@ class MeasureClient(Measurement):
         Returns the time measurement as a string.
         :return: The time measurement as a string.
         """
-        if hasattr(self, '_time'):
-            output = self._config.copy()
-            output['output'] = self._time.strip()
-            return output
-        else:
-            raise ValueError("Measurement has not been performed yet. Call get_measurement first.")
+        results = self._config.copy()
+        results["space_csv_file"] = output_path + "/client.space.measurement.csv"
+        results["time_csv_file"] = output_path + "/client.time.measurement.csv"
+        return results

@@ -11,8 +11,8 @@ measurements = {
     "PICO.client": pico_client,
     "PICO.ap_time": pico_ap,
     "PICO.server_time": pico_server,
-    "epptm.client": epptm_client,
-    "epptm.server": epptm_server,
+    "epptm.client_time": epptm_client,
+    "epptm.server_time": epptm_server,
     "powertop": PowerTopMeasurement,
     "ram": RAMMeasurement,
     "framework_time": FrameworkTimeMeasurement
