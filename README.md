@@ -1,28 +1,99 @@
-# IoT Testing Framework
+# eXtensible MEasurement and benchmarking Tool for IoT (XMETER4IoT)
 
-## Usage
+A comprehensive, extensible framework for systematic performance and energy evaluation of IoT applications across different devices, configurations, and workloads. Built for research-grade experimentation with built-in support for automated measurement collection, parameter space exploration, and multi-device coordination.
 
-1. Clone this repository and its submodules (`git clone --recurse-submodules -j8`).
-1. Set up a venv and install the required packages.
-    ```bash
-    python -m venv venv
-    source venv/bin/activate
-    pip install -r requirements.txt
-    ```
-1. Include your project under test as a Git submodule under `projects/`. Make sure to include a README.md to explain any additional steps to run the program.
-1. Define your test cases in a config file. See [config](config/README.md) for details.
-1. If necessary, add any [custom test functions](src/mdoules/README.md) (i.e., input generators, measurements, connection types) in Python, and give them a unique name to use in the config file.
-1. Run the main program.
-    ```bash
-    python -m src.main
-    ```
-1. The test cases will be converted into a list of experiments, which will be executed one after the other.
-1. For each experiment, the framework follows these phases:
-   1. **Initialization**: Creates all measurements (e.g., PPK2 powers devices if configured).
-   1. **Connection Establishment**: Establishes device connections (SSH/UART to DUT).
-   1. **Input Loading**: Copies the experiment inputs to the device.
-   1. **Preparation**: Prepares measurements (e.g., sets up RAM or powertop monitoring).
-   1. **Execution**: Runs the program under test in parallel with measurements.
-   1. **Measurement Termination**: Finalizes measurements after execution.
-   1. **Retrieval**: Retrieves and processes measurement data (with retries on failure).
-   1. **Cleanup**: Removes temporary files and cleans up connections.
+[TOC]
+
+---
+
+## Overview
+
+XMETER4IoT reduces manual effort in IoT testing while enabling comprehensive, structured, and systematic analysis of protocols and applications on IoT devices.
+
+- **IoT Compatibility**: Supports heterogeneous IoT hardware from single-board computers (Raspberry Pi) to constrained microcontrollers (ESP32, Zolertia Re-Mote) via SSH or UART connections, accommodating devices with limited communication, computational, or memory resources.
+- **Non-Interference**: Minimizes measurement overhead through careful separation of framework operations from device execution, avoiding unnecessary operations during critical measurements like timing or power profiling.
+- **Testing Automation**: Eliminates manual interaction by autonomously managing device connections, parameter space exploration (Cartesian products), experiment execution, measurement collection, and result aggregation.
+- **Ease of Integration**: Accepts existing IoT projects without requiring architectural changes through declarative JSON configuration, supporting diverse communication interfaces and flexible input/measurement handling.
+- **Reusability**: Provides modular, reusable components (measurements, input generators, connection types) that can be shared across projects with similar requirements.
+
+---
+
+## Quick Start
+
+Install and set up the framework:
+
+```bash
+git clone --recurse-submodules -j8 <repository-url>
+cd iot-testing-framework
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Then, check out the [USAGE guide](USAGE.md) for step-by-step instructions on configuring and running experiments.
+
+---
+
+## Architecture
+
+### Core Components
+
+- **Devices**: Physical or virtual machines running your application
+- **Tests**: Logical test suites defining parameter space and measurements
+- **Experiments**: Individual runs with specific parameter combinations
+- **Inputs**: Parameters passed to your application (single values, arrays, ranges, or generated)
+- **Measurements**: Data collectors (RAM, power, timing, custom metrics)
+- **Experiment Modifiers**: Programmatic experiment transformations (e.g., cross-device synchronization)
+
+### File Structure
+
+Files used during experiments and their outputs are stored in the `files` directory:
+
+```
+files/
+└── <config_name>/
+    ├── inputs/              # Generated input files
+    │   └── <test_id>/
+    │       └── dev_<id>/
+    ├── measurements/        # Large measurement data files
+    │   └── <test_id>/
+    │       └── <experiment_id>/
+    └── outputs/             # Results JSON files
+        ├── <config_name>.json      # Aggregated results
+        └── <test_id>.json          # Per-test results
+```
+
+---
+
+## Documentation
+
+- [USAGE.md](USAGE.md) - Comprehensive usage guide with examples
+- [config/README.md](config/README.md) - Configuration file reference
+- [src/modules/README.md](src/modules/README.md) - Custom module development
+- [src/connect/ssh.md](src/connect/ssh.md) - SSH connection setup
+- [src/connect/uart.md](src/connect/uart.md) - UART connection setup
+
+---
+
+## Example
+
+See the [example project](projects/example/) for a complete client-server application with multiple test configurations demonstrating:
+- Multi-device experiments
+- Parameter space exploration
+- Custom measurements
+- Docker-based deployment
+
+Also take a look at the projects that have already been integrated with XMETER4IoT in the [projects](projects/) directory.
+
+---
+
+## License
+
+[Add license information here]
+
+---
+
+## Citation
+
+If you use this framework in your research, please cite:
+[Add citation information when published]
