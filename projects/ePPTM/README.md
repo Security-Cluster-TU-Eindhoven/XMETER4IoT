@@ -19,12 +19,6 @@ The framework tests various aspects of ePPTM:
 - **Power measurements:** Energy consumption analysis using PPK2
 - **RAM measurements:** Memory usage monitoring during protocol execution
 
-Multiple test configurations are available:
-- `config/epptm.json` - Basic time measurements for collision detection
-- `config/epptmall.json` - Comprehensive tests with all measurements (time, power, RAM)
-- `config/epptmenergyram.json` - Focused energy and RAM measurements
-- `config/epptmv2.json` - Alternative configuration variant
-
 ---
 
 ## Hardware Requirements
@@ -61,28 +55,12 @@ Multiple test configurations are available:
 
 ## Running
 
-### Basic Time Measurements
 
-Run the framework with the basic ePPTM configuration:
+For all measurements (time, power, and RAM):
 ```bash
 python3 src/main.py config/epptm.json
 ```
 
-This will execute collision detection tests with time measurements on both server and client.
-
-### Comprehensive Measurements
-
-For all measurements (time, power, and RAM):
-```bash
-python3 src/main.py config/epptmall.json
-```
-
-### Energy and RAM Only
-
-For focused energy and RAM measurements:
-```bash
-python3 src/main.py config/epptmenergyram.json
-```
 
 ---
 
