@@ -89,7 +89,7 @@ Also take a look at the projects that have already been integrated with XMETER4I
 
 ## License
 
-[Add license information here]
+[GNU General Public License v3.0 or later](LICENSE)
 
 ---
 
