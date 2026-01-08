@@ -1,10 +1,10 @@
 # DaaS
 
-This folder contains the configuration and setup for testing the Data-as-a-Service (DaaS) protocol using the IoT testing framework.
+This folder contains the configuration and setup for testing the Drone-as-a-Service (DaaS) protocol using the IoT testing framework.
 
 DaaS is a secure multi-party computation (SMC) protocol designed for privacy-preserving policy evaluation in IoT environments. The protocol enables attribute-based access control decisions to be computed securely between two parties without revealing their private inputs, using garbled circuits and the ABY framework.
 
-**Paper:** [XMETER4IoT: Extended Generic IoT Security Metering Architecture](https://doi.org/10.1145/3589608.3593837)
+**Paper:** [Privacy-Preserving Multi-Party Access Control for Third-Party UAV Services](https://doi.org/10.1145/3589608.3593837)
 
 > **Note:** DaaS has been used primarily to validate the input generation capabilities of XMETER4IoT and is not yet fully verified for production use.
 
