@@ -37,6 +37,7 @@
         {
             "test_id": "depth_attr_test",
             "repetitions": 1,
+            "experiment_modifiers": ["PICO.generate_inputs"],
             "global_parameters": [
                 {
                     "name": "depth",
@@ -64,14 +65,7 @@
                 {
                     "device_id": 1,
                     "run_command": "python3 -m attribute_provider.cli",
-                    "device_parameters": [
-                        {
-                            "name": "attributes",
-                            "type": "string",
-                            "value": "files/pico_example_time/inputs/depth_attr_test/dev_1",
-                            "file": true
-                        }
-                    ],
+                    "device_parameters": [],
                     "measurements": [
                         {"name": "PICO.ap_time"}
                     ]
@@ -79,14 +73,7 @@
                 {
                     "device_id": 2,
                     "run_command": "python3 -m server.cli",
-                    "device_parameters": [
-                        {
-                            "name": "attributes",
-                            "type": "string",
-                            "value": "files/pico_example_time/inputs/depth_attr_test/dev_2",
-                            "file": true
-                        }
-                    ],
+                    "device_parameters": [],
                     "measurements": [
                         {"name": "PICO.server_time"}
                     ]
