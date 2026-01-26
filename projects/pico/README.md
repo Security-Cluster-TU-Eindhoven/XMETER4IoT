@@ -15,7 +15,7 @@ We distinguish 2 types of PICO tests. The difference is their thoroughness (and 
    - Change into the client repository, specifically `examples/rpl-border-router`.
    - Upload the border router software:
      ```bash
-     sudo make PORT=/dev/ttyUSB0 TARGET=zoul BOARD=remote-revb  rpl-border-router.upload
+     sudo make PORT=/dev/ttyUSB0 TARGET=zoul BOARD=remote-revb border-router.upload
      ```
    - Connect the border router:
      ```bash
