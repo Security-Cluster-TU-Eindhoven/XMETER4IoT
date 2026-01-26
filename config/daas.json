@@ -23,9 +23,9 @@
     ],
     "tests": [
         {
-        "test_id": "daas_time",
-	    "repetitions": 1,
-        "experiment_modifiers": ["DAAS.generate_policies"],
+            "test_id": "daas_time",
+            "repetitions": 1,
+            "experiment_modifiers": ["DAAS.generate_policies"],
             "global_parameters": [
                 {
                     "name": "dataset",
