@@ -1,7 +1,7 @@
 # PICO
 
-We distinguish 2 types of PICO tests:
-1. The tests in which we use PICO to show the ability of this framework. In between executing these test files, a manual reconfiguration is required. See [framework demo instructions](#Instructions-framework-demo) for step-by-step inst.
+We distinguish 2 types of PICO tests. The difference is their thoroughness (and duration).
+1. The tests in which we use PICO to show the ability of this framework. In between executing these test suites, a manual reconfiguration is required. See [framework demo instructions](#Instructions-framework-demo) for step-by-step instructions.
    - `config/pico_example_time.json` runs through various features of the framework while testing PICO: At various depths, the client tests 3 disclosure strategies (by_risk, by_layer and immediate). It records internal measurements (e.g., time, number of iterations).
    - `config/pico_example_power.json` runs through various features of the framework while testing PICO: At various depths, the client tests 3 disclosure strategies (by_risk, by_layer and immediate). It performs power measurements using the PPK2.
 1. The tests in which we use this framework to test PICO itself. In between executing these test files, a manual reconfiguration is required. See [PICO testing instructions](#Instructions-PICO-testing) for step-by-step instructions.
@@ -35,28 +35,6 @@ We distinguish 2 types of PICO tests:
      docker image build -f Dockerfile-AP -t pico-ap .
      ```
 1. Modify your local aiocoap library. See [this README.md section](server/README.md#modify-aiocoap-library).
-1. Generate the input files manually
-   ```bash
-   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 3 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 4 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 5 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 3 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 4 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 5 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 3 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 4 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 5 -n 5 -o files/pico_example_time/inputs/depth_attr_test/
-
-   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 3 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 4 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 3 -d 5 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 3 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 4 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 4 -d 5 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 3 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 4 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   python3 projects/pico/server/prepare/Master_gen.py -a 5 -d 5 -n 5 -o files/pico_example_power/inputs/depth_attr_test/
-   ```
 
 ---
 
@@ -70,15 +48,17 @@ These instructions were designed for running the attribute provider and server o
    ```bash
    sudo make PORT=/dev/ttyUSB1 TARGET=zoul BOARD=remote-revb coap-example-client.upload
    ```
-1. Generate the attributes, attribute values, and policies. **TODO**
 1. Start the Docker containers
    ```bash
    docker run -p 5684:5683/udp -p 1022:22 --network br0 -it -v ./files/client/:/usr/app/files/client -v ./files/attribute_provider/:/usr/app/files/attribute_provider -v ./files/graphs/:/usr/app/graphs pico-ap
    docker run -p 5683:5683/udp -p 2022:22 --network br2 -it -v ~/.local/lib/python3.8/site-packages/aiocoap:/usr/local/lib/python3.10/site-packages/aiocoap -v ./files/server/:/usr/app/files/server -v ./files/graphs/:/usr/app/graphs pico-server
    ```
 1. Run the framework with `config/pico_example_time.json`.
-1. Disconnect the second Zolertia, and connect it via the PPK2 to your PC (in power supply mode).
-1. Run the framework with `config/pico_example_power.json`.
+   - **Input files (tree, policy, settings) are automatically generated** by the `PICO.generate_inputs` ExperimentModifier based on the `depth`, `nr_of_attributes`, and `idx` parameters specified in the config file.
+   - Files are generated on-the-fly for each experiment and stored in `files/pico_depth_attr_test/inputs/exp_<experiment_id>/dev_1/` and `dev_2/` directories.
+1. For power measurements:
+   - Disconnect the second Zolertia, and connect it via the PPK2 to your PC (in power supply mode).
+   - Run the framework with `config/pico_example_power.json`.
 
 ---
 

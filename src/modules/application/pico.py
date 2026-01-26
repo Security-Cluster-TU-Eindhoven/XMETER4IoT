@@ -1,4 +1,5 @@
 from ...measurement import Measurement
+from ...experiment_modifier import ExperimentModifier
 
 class MeasureClient(Measurement):
     def __init__(self, config, device_id, experiment_id):
@@ -182,3 +183,140 @@ class MeasureServer(Measurement):
                 "server_time_immediate": self._time_immediate
             }
         return output
+    
+class GenerateInputs(ExperimentModifier):
+    """
+    Generates input files (graph, policy, settings) for PICO experiments.
+    
+    This modifier takes parameters like depth and nr_of_attributes from the experiment
+    and generates the necessary tree structure, policy, and settings files that are distributed
+    to the AP (dev_1) and server (dev_2) devices.
+    
+    Calls the existing graph_gen.py script in projects/pico/server/prepare.
+    """
+    
+    def __init__(self):
+        super().__init__()
+    
+    def modify(self, experiment):
+        """
+        Generate PICO input files based on experiment parameters.
+        
+        Extracts depth and nr_of_attributes parameters from the experiment,
+        calls the graph_gen.py script to generate files, and dynamically adds
+        the generated file paths to each device's parameters.
+        
+        :param experiment: The experiment dictionary
+        :return: Modified experiment with generated input files and updated parameters
+        """
+        import subprocess
+        import string
+        import random
+        from pathlib import Path
+        
+        # Extract parameters from experiment
+        test_id = experiment.get("test_id", "unknown")
+        experiment_id = experiment.get("experiment_id", 0)
+        
+        # Find parameters across all devices
+        depth = None
+        nr_of_attributes = None
+        
+        for device in experiment["devices"]:
+            for input_param in device.get("inputs", []):
+                if input_param["name"] == "depth":
+                    depth = input_param["value"]
+                elif input_param["name"] == "nr_of_attributes":
+                    nr_of_attributes = input_param["value"]
+        
+        if depth is None or nr_of_attributes is None:
+            print("Warning: Missing required parameters (depth, nr_of_attributes) for PICO input generation")
+            return experiment
+        
+        # Generate unique file name based on parameters and experiment_id
+        file_name = f"d{depth}_a{nr_of_attributes}_exp{experiment_id}"
+        
+        # Define output directory structure
+        base_dir = Path(f"files/pico_{test_id}/inputs/exp_{experiment_id}")
+        
+        # Create output directory
+        base_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Prepare parameters for graph_gen.py script
+        attributes = sorted(list(string.ascii_lowercase[:nr_of_attributes]))
+        
+        # Generate random risk values for each attribute
+        random_values = [random.uniform(0.6, 1.0) for _ in range(nr_of_attributes)]
+        
+        # Call graph_gen.py script
+        script_path = Path("projects/pico/server/prepare/graph_gen.py")
+        
+        cmd = [
+            "python3",
+            str(script_path),
+            "-a", *attributes,
+            "-b", *["2"] * nr_of_attributes,
+            "-d", *[str(depth)] * nr_of_attributes,
+            "-r", *[format(v, '.1f') for v in random_values],
+            "-f", file_name,
+            "-tj", "mix",
+            "-pj", "pov",
+            "-oa", "1",
+            "-o", str(base_dir) + "/"
+        ]
+        
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            if result.stdout:
+                print(f"Graph generation output: {result.stdout}")
+        except subprocess.CalledProcessError as e:
+            print(f"Error generating PICO input files: {e}")
+            print(f"stderr: {e.stderr}")
+            return experiment
+        except Exception as e:
+            print(f"Unexpected error calling graph_gen.py: {e}")
+            return experiment
+        
+        # Define file paths
+        dev_1_dir = base_dir / "dev_1"
+        dev_2_dir = base_dir / "dev_2"
+        
+        graph_file_1 = str(dev_1_dir / f"{file_name}_graph.json")
+        settings_file = str(dev_1_dir / f"{file_name}_settings.toml")
+        graph_file_2 = str(dev_2_dir / f"{file_name}_graph.json")
+        policy_file = str(dev_2_dir / f"{file_name}_policy.txt")
+        
+        # Dynamically add parameters to device_parameters arrays
+        for device in experiment["devices"]:
+            if device["device_id"] == 1:  # AP
+                if "device_parameters" not in device:
+                    device["device_parameters"] = []
+                device["device_parameters"].append({
+                    "name": "graph",
+                    "type": "string",
+                    "value": graph_file_1,
+                    "file": True
+                })
+                device["device_parameters"].append({
+                    "name": "settings",
+                    "type": "string",
+                    "value": settings_file,
+                    "file": True
+                })
+            elif device["device_id"] == 2:  # Server
+                if "device_parameters" not in device:
+                    device["device_parameters"] = []
+                device["device_parameters"].append({
+                    "name": "graph",
+                    "type": "string",
+                    "value": graph_file_2,
+                    "file": True
+                })
+                device["device_parameters"].append({
+                    "name": "policy",
+                    "type": "string",
+                    "value": policy_file,
+                    "file": True
+                })
+        
+        return experiment

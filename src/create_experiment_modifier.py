@@ -1,12 +1,13 @@
 # Registry for experiment modifier classes.
 # Add new modifiers here following the pattern: "AppName.modifier_name": ModifierClass
-from .modules.application.daas import PolicyModifier
+from .modules.application.daas import PolicyModifier as DaasPolicyModifier
+from .modules.application.pico import GenerateInputs as PicoGenerateInputs
 
 
 experiment_modifiers = {
     # Application-specific modifiers go here
-    # Example: "PICO.sync_inputs": PicoSyncInputsModifier,
-    "DAAS.generate_policies": PolicyModifier,
+    "DAAS.generate_policies": DaasPolicyModifier,
+    "PICO.generate_inputs": PicoGenerateInputs,
 }
 
 def create_experiment_modifier(modifier_name):
