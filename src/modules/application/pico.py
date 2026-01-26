@@ -291,30 +291,30 @@ class GenerateInputs(ExperimentModifier):
         # Dynamically add parameters to device_parameters arrays
         for device in experiment["devices"]:
             if device["device_id"] == 1:  # AP
-                if "device_parameters" not in device:
-                    device["device_parameters"] = []
-                device["device_parameters"].append({
+                if "inputs" not in device:
+                    device["inputs"] = []
+                device["inputs"].append({
                     "name": "graph",
                     "type": "string",
                     "value": graph_file_1,
                     "file": True
                 })
-                device["device_parameters"].append({
+                device["inputs"].append({
                     "name": "settings",
                     "type": "string",
                     "value": settings_file,
                     "file": True
                 })
             elif device["device_id"] == 2:  # Server
-                if "device_parameters" not in device:
-                    device["device_parameters"] = []
-                device["device_parameters"].append({
+                if "inputs" not in device:
+                    device["inputs"] = []
+                device["inputs"].append({
                     "name": "graph",
                     "type": "string",
                     "value": graph_file_2,
                     "file": True
                 })
-                device["device_parameters"].append({
+                device["inputs"].append({
                     "name": "policy",
                     "type": "string",
                     "value": policy_file,
