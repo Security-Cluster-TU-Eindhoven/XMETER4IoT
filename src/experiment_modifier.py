@@ -19,7 +19,7 @@ class ExperimentModifier:
         """
         pass
 
-    def modify(self, experiment):
+    def modify(self, experiment, test_suite_name):
         """
         Modify an experiment definition.
         
@@ -42,6 +42,8 @@ class ExperimentModifier:
                     ...
                 ]
             }
+        :param test_suite_name: The name of the test suite (config file name without extension).
+                               Optional, only provided if available.
         :return: The modified experiment dictionary. Must be a valid experiment
                  configuration (validity is the user's responsibility).
         :raises NotImplementedError: If not overridden in subclass.

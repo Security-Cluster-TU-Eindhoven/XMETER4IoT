@@ -27,12 +27,13 @@ def create_experiment_modifier(modifier_name):
     return modifier_instance
 
 
-def apply_experiment_modifiers(experiment, modifier_names):
+def apply_experiment_modifiers(experiment, modifier_names, test_suite_name):
     """
     Apply a sequence of experiment modifiers to an experiment.
     
     :param experiment: The experiment dictionary to modify.
     :param modifier_names: A list of modifier names to apply in order.
+    :param test_suite_name: The name of the test suite (optional, passed to modifiers).
     :return: The modified experiment dictionary.
     """
     if not modifier_names:
@@ -41,6 +42,6 @@ def apply_experiment_modifiers(experiment, modifier_names):
     modified_experiment = experiment
     for modifier_name in modifier_names:
         modifier = create_experiment_modifier(modifier_name)
-        modified_experiment = modifier.modify(modified_experiment)
+        modified_experiment = modifier.modify(modified_experiment, test_suite_name)
     
     return modified_experiment

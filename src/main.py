@@ -132,7 +132,7 @@ def generate_experiments(config_filename):
     test_suite_name = os.path.splitext(config_filename)[0]
     for test in tests:
         test_input_path = os.path.join(os.path.dirname(__file__), "..", "files", test_suite_name, "inputs", test["test_id"])
-        experiments += generate_one_test(devices, test, test_input_path)
+        experiments += generate_one_test(devices, test, test_input_path, test_suite_name)
 
     with open(experiment_path, "w") as out_f:
         # Write the experiments to a file, one line per experiment

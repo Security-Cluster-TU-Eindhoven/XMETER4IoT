@@ -9,12 +9,13 @@ This file provides various tools to convert the config file provided by the user
 into a fully defined list of experiments that can be run.
 """
 
-def generate_one_test(devices, test_config, test_input_path):
+def generate_one_test(devices, test_config, test_input_path, test_suite_name=None):
     """
     Generate the experiments for a single test configuration.
     :param devices: List of devices to run the test on, possibly not all used, in JSON.
     :param test_config: The configuration for the test, in JSON.
     :param test_input_path: The path to store the input files for this test.
+    :param test_suite_name: The name of the test suite (config file name without extension).
     :return: A list of fully defined experiments in JSON.
     """
 
@@ -57,7 +58,7 @@ def generate_one_test(devices, test_config, test_input_path):
         }
 
         # Apply experiment modifiers (if any)
-        experiment = apply_experiment_modifiers(experiment, modifier_names)
+        experiment = apply_experiment_modifiers(experiment, modifier_names, test_suite_name)
 
         for _ in range(repetitions):
             experiment["experiment_id"] = idx

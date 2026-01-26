@@ -204,11 +204,12 @@ class PolicyModifier(ExperimentModifier):
         """
         super().__init__()
     
-    def modify(self, experiment):
+    def modify(self, experiment, test_suite_name):
         """
         Modify the experiment by synchronizing server addresses.
         
         :param experiment: The complete experiment dictionary
+        :param test_suite_name: The name of the test suite (optional, not used in this modifier)
         :return: Modified experiment dictionary
         """
         # Find the server device (device_id = 1 in this example)

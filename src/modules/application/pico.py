@@ -198,7 +198,7 @@ class GenerateInputs(ExperimentModifier):
     def __init__(self):
         super().__init__()
     
-    def modify(self, experiment):
+    def modify(self, experiment, test_suite_name):
         """
         Generate PICO input files based on experiment parameters.
         
@@ -207,6 +207,8 @@ class GenerateInputs(ExperimentModifier):
         the generated file paths to each device's parameters.
         
         :param experiment: The experiment dictionary
+        :param test_suite_name: The name of the test suite (config file name without extension).
+                               Used to determine the correct directory for writing input files.
         :return: Modified experiment with generated input files and updated parameters
         """
         import subprocess
@@ -236,8 +238,8 @@ class GenerateInputs(ExperimentModifier):
         # Generate unique file name based on parameters and experiment_id
         file_name = f"d{depth}_a{nr_of_attributes}_exp{experiment_id}"
         
-        # Define output directory structure
-        base_dir = Path(f"files/pico_{test_id}/inputs/exp_{experiment_id}")
+        # Define output directory structure using test_suite_name
+        base_dir = Path(f"files/{test_suite_name}/inputs/{test_id}/exp_{experiment_id}")
         
         # Create output directory
         base_dir.mkdir(parents=True, exist_ok=True)
@@ -278,14 +280,14 @@ class GenerateInputs(ExperimentModifier):
             return experiment
         
         # Define file paths
-        dev_1_dir = base_dir / "dev_1"
-        dev_2_dir = base_dir / "dev_2"
-        
-        graph_file_1 = str(dev_1_dir / f"{file_name}_graph.json")
-        settings_file = str(dev_1_dir / f"{file_name}_settings.toml")
-        graph_file_2 = str(dev_2_dir / f"{file_name}_graph.json")
-        policy_file = str(dev_2_dir / f"{file_name}_policy.txt")
-        
+        dev_1_dir = base_dir.joinpath("dev_1")
+        dev_2_dir = base_dir.joinpath("dev_2")
+
+        graph_file_1 = str(dev_1_dir.joinpath(f"{file_name}_graph.json"))
+        settings_file = str(dev_1_dir.joinpath(f"{file_name}_settings.toml"))
+        graph_file_2 = str(dev_2_dir.joinpath(f"{file_name}_graph.json"))
+        policy_file = str(dev_2_dir.joinpath(f"{file_name}_policy.txt"))
+
         # Dynamically add parameters to device_parameters arrays
         for device in experiment["devices"]:
             if device["device_id"] == 1:  # AP
