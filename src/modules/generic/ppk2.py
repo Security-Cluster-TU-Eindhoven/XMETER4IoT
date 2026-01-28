@@ -154,19 +154,23 @@ class PPK2Measurement(Measurement):
             
             energy_joules_by_state = {state: nWs / 1e9 for state, nWs in energy_by_logic_state.items()}
 
-        # Create results object
-        results = self._config.copy()
-        results["output_path"] = f"{output_path}/ppk2.measurement.out"
+        # Build the output dictionary with energy measurements
+        results = {}
+        results["csv_file"] = f"{output_path}/ppk2.measurement.csv"
         
         if not self._use_logic_port:
             results["energy_joules"] = energy_joules
         else:
             total_energy = sum(energy_joules_by_state.values())
+            results["energy_joules_total"] = total_energy
             for state, energy in energy_joules_by_state.items():
                 if energy > total_energy * 0.001:  # At least 0.1% of total
                     results[f"energy_joules_{state}"] = energy
-                    
-        return results
+        
+        # Return config with output field
+        output = self._config.copy()
+        output['output'] = results
+        return output
     
     def _buffer_drain_loop(self):
         """Background thread that periodically retrieves data from PPK2 buffer to prevent overflow."""
