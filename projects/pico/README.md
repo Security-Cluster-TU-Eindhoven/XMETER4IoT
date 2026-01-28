@@ -57,8 +57,18 @@ These instructions were designed for running the attribute provider and server o
    - **Input files (tree, policy, settings) are automatically generated** by the `PICO.generate_inputs` ExperimentModifier based on the `depth`, `nr_of_attributes`, and `idx` parameters specified in the config file.
    - Files are generated on-the-fly for each experiment and stored in `files/pico_depth_attr_test/inputs/exp_<experiment_id>/dev_1/` and `dev_2/` directories.
 1. For power measurements:
+   - Upload `coap-example-client` from the `projects/pico/energy` onto the Zolertia client.
    - Disconnect the second Zolertia, and connect it via the PPK2 to your PC (in power supply mode).
-   - Run the framework with `config/pico_example_power.json`.
+     - PPK2 `VOUT` to Zolertia `BAT`
+     - PPK2 `GND` to Zolertia `GND`
+   - Then, also connect the logic ports.
+     - PPK2 `VCC` to Zolertia `+3.3V`
+     - PPK2 `GND` to Zolertia `GND`
+     - PPK2 `D0` to Zolertia `GPD0`
+     - PPK2 `D1` to Zolertia `GPC2`
+     - PPK2 `D2` to Zolertia `GPC3`
+     - PPK2 `D3` through `D7` to Zolertia `GND`
+   - Run the framework with `config/pico_example_energy.json`. __Note that power measurements are significantly slower than time measurements.__
 
 ---
 
