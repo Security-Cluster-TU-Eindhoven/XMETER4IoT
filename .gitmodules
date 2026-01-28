@@ -12,3 +12,7 @@
 [submodule "projects/ePPTM/power"]
 	path = projects/ePPTM/power
 	url = https://github.com/DominikRoy/ePPTM
+[submodule "projects/pico/energy"]
+	path = projects/pico/energy
+	url = git@gitlab.tue.nl:security_cluster/attsim/pico-contiki-ng-client.git
+	branch = energy_automation
