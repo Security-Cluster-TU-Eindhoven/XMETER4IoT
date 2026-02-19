@@ -39,56 +39,68 @@ class MeasureClient(Measurement):
         if not (hasattr(self, '_data_risk') and hasattr(self, '_data_layer') and hasattr(self, '_data_immediate')):
             return self._config.copy()
         
-        imm_attribute_values = []
-        parts = self._data_immediate.split('|')[1:]  # Skip the initial part
-        for part in parts:
-            key, value = part.split(',')
-            imm_attribute_values.append({"key": key, "value": int(value)})
+        try:
+            imm_attribute_values = []
+            parts = self._data_immediate.split('|')[1:]  # Skip the initial part
+            for part in parts:
+                key, value = part.split(';')
+                imm_attribute_values.append({"key": key, "value": int(value)})
 
-        risk_attribute_values = []
-        parts = self._data_risk.split('|')[1:]  # Skip the initial part
-        for part in parts:
-            key, value = part.split(',')
-            risk_attribute_values.append({"key": key, "value": int(value)})
+            risk_attribute_values = []
+            parts = self._data_risk.split('|')[1:]  # Skip the initial part
+            for part in parts:
+                key, value = part.split(';')
+                risk_attribute_values.append({"key": key, "value": int(value)})
 
-        layer_attribute_values = []
-        parts = self._data_layer.split('|')[1:]  # Skip the initial part
-        for part in parts:
-            key, value = part.split(',')
-            layer_attribute_values.append({"key": key, "value": int(value)})
+            layer_attribute_values = []
+            parts = self._data_layer.split('|')[1:]  # Skip the initial part
+            for part in parts:
+                key, value = part.split(';')
+                layer_attribute_values.append({"key": key, "value": int(value)})
 
-        client_data = {
-            "setup_time_ticks":             self._time_setup.strip(),
-            "ticks_per_second_zoul":        128,
-            "immediate": {
-                "exec_time_ticks":          self._data_immediate.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent":           self._data_immediate.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received":   self._data_immediate.split(';i:')[1].split(';')[0].strip(),
-                "final_decision":           "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].split(';')[0].strip(),
-                "attribute_values":         imm_attribute_values
-            },
-            "risk": {
-                "exec_time_ticks":          self._data_risk.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent":           self._data_risk.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received":   self._data_risk.split(';i:')[1].split(';')[0].strip(),
-                "final_decision":           "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_risk.split(';r:')[1].split(';')[0].strip(),
-                "attribute_values":         risk_attribute_values
-            },
-            "layer": {
-                "exec_time_ticks":          self._data_layer.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent":           self._data_layer.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received":   self._data_layer.split(';i:')[1].strip(),
-                "final_decision":           "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_layer.split(';r:')[1].strip(),
-                "attribute_values":         layer_attribute_values
+            client_data = {
+                "setup_time_ticks":             self._time_setup.strip(),
+                "ticks_per_second_zoul":        128,
+                "immediate": {
+                    "exec_time_ticks":          self._data_immediate.split(';t:')[1].split(';')[0].strip(),
+                    "nr_tokens_sent":           self._data_immediate.split(';d:')[1].split(';')[0].strip(),
+                    "nr_judgements_received":   self._data_immediate.split(';i:')[1].split(';')[0].strip(),
+                    "final_decision":           "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
+                    "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].split(';')[0].strip(),
+                    "attribute_values":         imm_attribute_values
+                },
+                "risk": {
+                    "exec_time_ticks":          self._data_risk.split(';t:')[1].split(';')[0].strip(),
+                    "nr_tokens_sent":           self._data_risk.split(';d:')[1].split(';')[0].strip(),
+                    "nr_judgements_received":   self._data_risk.split(';i:')[1].split(';')[0].strip(),
+                    "final_decision":           "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
+                    "greatest_disclosure_risk": self._data_risk.split(';r:')[1].split(';')[0].strip(),
+                    "attribute_values":         risk_attribute_values
+                },
+                "layer": {
+                    "exec_time_ticks":          self._data_layer.split(';t:')[1].split(';')[0].strip(),
+                    "nr_tokens_sent":           self._data_layer.split(';d:')[1].split(';')[0].strip(),
+                    "nr_judgements_received":   self._data_layer.split(';i:')[1].strip(),
+                    "final_decision":           "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
+                    "greatest_disclosure_risk": self._data_layer.split(';r:')[1].strip(),
+                    "attribute_values":         layer_attribute_values
+                }
             }
-        }
 
-        output = self._config.copy()
-        output['output'] = client_data
-        return output
+            output = self._config.copy()
+            output['output'] = client_data
+            return output
+        except Exception as e:
+            print(f"Error processing PICO output: {e}")
+            output = self._config.copy()
+            output['output'] = {
+                "raw_immediate": self._data_immediate,
+                "raw_risk": self._data_risk,
+                "raw_layer": self._data_layer,
+                "raw_setup": self._time_setup,
+                "error": str(e)
+            }
+            return output
     
 @register_measurement("PICO.ap_time")
 class MeasureAP(Measurement):
