@@ -73,4 +73,10 @@ These instructions were designed for running the attribute provider and server o
 ---
 
 ## Instructions PICO testing
-TODO
+Follow the steps laid out above in the framework demo.
+
+1. When running the timing measurements, use the `pico_time.json` config instead.
+2. Run the `pico_risk.json` test suite to obtain risk measurments with only accept cases.
+3. After, follow the steps to upload the energy measurement client and connect the PPK2.
+4. Run `pico_energy.json` to generate the experiments and set up the directory structure. If you want to run the power measurments on the same inputs as the timing measurements, kill the program after generating the inputs, and copy `files/pico_time/inputs/` to `files/pico_energy/inputs/`.
+5. Run `pico_energy.json` again without generating a new experiment file. 
