@@ -19,6 +19,18 @@
                 "username": "root",
                 "password": "password"
             }
+        },
+        {
+            "device_id": 3,
+            "connection": {
+                "type": "UART",
+                "path": "/dev/ttyUSB1",
+                "baudrate": 115200,
+                "input_command": "IN",
+                "output_command": "OUT",
+                "accept_command": "OK",
+                "cancel_command": "NOK"
+            }
         }
     ],
     "tests": [
@@ -52,22 +64,20 @@
                     "device_id": 1,
                     "run_command": "python3 -m attribute_provider.cli",
                     "device_parameters": [],
-                    "measurements": [
-                        {"name": "PICO.ap_time"}
-                    ]
+                    "measurements": []
                 },
                 {
                     "device_id": 2,
                     "run_command": "python3 -m server.cli",
                     "device_parameters": [],
+                    "measurements": []
+                },
+                {
+                    "device_id": 3,
+                    "run_command": "RUN",
+                    "device_parameters": [],
                     "measurements": [
-                        {"name": "PICO.server_time"},
-                        {
-                            "name": "ppk2",
-                            "serial_port": "/dev/ttyACM0",
-                            "use_logic_port": true,
-                            "source_voltage": 3.3
-                        }
+                        {"name": "PICO.client"}
                     ]
                 }
             ]
