@@ -1,0 +1,127 @@
+{
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": "localhost",
+                "port": 1022,
+                "username": "root",
+                "password": "password"
+            }
+        },
+        {
+            "device_id": 2,
+            "connection": {
+                "type": "SSH",
+                "host": "localhost",
+                "port": 2022,
+                "username": "root",
+                "password": "password"
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "depth_test",
+            "repetitions": 1,
+            "experiment_modifiers": ["PICO.generate_inputs"],
+            "global_parameters": [
+                {
+                    "name": "depth",
+                    "type": "integer",
+                    "start_value": 3,
+                    "step_value": 1,
+                    "stop_value": 9
+                },
+                {
+                    "name": "nr_of_attributes",
+                    "type": "integer",
+                    "value": 6
+                },
+                {
+                    "name": "idx.in",
+                    "type": "integer",
+                    "start_value": 1,
+                    "step_value": 1,
+                    "stop_value": 150
+                }
+            ],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "python3 -m attribute_provider.cli",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "PICO.ap_time"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "python3 -m server.cli",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "PICO.server_time"},
+                        {
+                            "name": "ppk2",
+                            "serial_port": "/dev/ttyACM0",
+                            "use_logic_port": true,
+                            "source_voltage": 3.3
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "test_id": "attr_test",
+            "repetitions": 1,
+            "experiment_modifiers": ["PICO.generate_inputs"],
+            "global_parameters": [
+                {
+                    "name": "depth",
+                    "type": "integer",
+                    "value": 6
+                },
+                {
+                    "name": "nr_of_attributes",
+                    "type": "integer",
+                    "start_value": 3,
+                    "step_value": 1,
+                    "stop_value": 20
+                },
+                {
+                    "name": "idx.in",
+                    "type": "integer",
+                    "start_value": 1,
+                    "step_value": 1,
+                    "stop_value": 150
+                }
+            ],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "python3 -m attribute_provider.cli",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "PICO.ap_time"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "python3 -m server.cli",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "PICO.server_time"},
+                        {
+                            "name": "ppk2",
+                            "serial_port": "/dev/ttyACM0",
+                            "use_logic_port": true,
+                            "source_voltage": 3.3
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
+
