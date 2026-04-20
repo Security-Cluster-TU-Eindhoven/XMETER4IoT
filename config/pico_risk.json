@@ -37,14 +37,12 @@
         {
             "test_id": "depth_test",
             "repetitions": 1,
-            "experiment_modifiers": ["PICO.generate_inputs"],
+            "experiment_modifiers": ["PICO.generate_applicable_inputs"],
             "global_parameters": [
                 {
                     "name": "depth",
                     "type": "integer",
-                    "start_value": 3,
-                    "step_value": 1,
-                    "stop_value": 6
+                    "value": 6
                 },
                 {
                     "name": "nr_of_attributes",
@@ -56,7 +54,7 @@
                     "type": "integer",
                     "start_value": 1,
                     "step_value": 1,
-                    "stop_value": 25
+                    "stop_value": 100
                 }
             ],
             "active_devices": [
