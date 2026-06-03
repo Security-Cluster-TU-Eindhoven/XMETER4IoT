@@ -1,0 +1,65 @@
+{
+    "devices": [
+        {
+            "device_id": "raspberry_pi",
+            "connection": {
+                "type": "SSH",
+                "host": "192.168.0.248",
+                "port": 22,
+                "username": "georgi",
+                "password": "raspberrypi"
+            }
+        },
+        {
+            "device_id": "mtd_end_device",
+            "connection": {
+                "type": "UART",
+                "path": "/dev/ttyACM0",
+                "baudrate": 115200,
+                "input_command": "",
+                "output_command": "",
+                "accept_command": "Done",
+                "cancel_command": "Error"
+            }
+        },
+        {
+            "device_id": "sdn_containers",
+            "connection": {
+                "type": "SSH",
+                "host": "localhost",
+                "port": 1022,
+                "username": "root",
+                "password": "password"
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "exp1_block_telnet",
+            "repetitions": 1,
+            "experiment_modifiers": ["Meshguard.enroll_device"],
+            "global_parameters": [
+                {
+                    "name": "child_ip",
+                    "type": "string",
+                    "value": "fd71:666b:b2e1:bfd9:4d20:1cb6:fae7:6347"
+                },
+                {
+                    "name": "iterations",
+                    "type": "integer",
+                    "value": 100
+                }
+            ],
+            "active_devices": [
+                {
+                    "device_id": "raspberry_pi",
+                    "run_command": "docker exec attacker nc -v -z -w1 fd71:666b:b2e1:bfd9:4d20:1cb6:fae7:6347 23",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "Meshguard.connection_attempts"}
+                    ]
+                }
+            ]
+        } 
+    ]
+}
