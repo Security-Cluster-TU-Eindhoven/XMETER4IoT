@@ -1,7 +1,7 @@
 {
     "devices": [
         {
-            "device_id": "raspberry_pi",
+            "device_id": 1,
             "connection": {
                 "type": "SSH",
                 "host": "192.168.0.248",
@@ -9,54 +9,27 @@
                 "username": "georgi",
                 "password": "raspberrypi"
             }
-        },
-        {
-            "device_id": "mtd_end_device",
-            "connection": {
-                "type": "UART",
-                "path": "/dev/ttyACM0",
-                "baudrate": 115200,
-                "input_command": "",
-                "output_command": "",
-                "accept_command": "Done",
-                "cancel_command": "Error"
-            }
-        },
-        {
-            "device_id": "sdn_containers",
-            "connection": {
-                "type": "SSH",
-                "host": "localhost",
-                "port": 1022,
-                "username": "root",
-                "password": "password"
-            }
         }
     ],
     "tests": [
         {
-            "test_id": "exp1_block_telnet",
+            "test_id": "exp1_block_inbound_telnet",
             "repetitions": 1,
-            "experiment_modifiers": ["Meshguard.enroll_device"],
+            "experiment_modifiers": [],
             "global_parameters": [
                 {
                     "name": "child_ip",
                     "type": "string",
-                    "value": "fd71:666b:b2e1:bfd9:4d20:1cb6:fae7:6347"
-                },
-                {
-                    "name": "iterations",
-                    "type": "integer",
-                    "value": 100
+                    "value": "fd71:666b:b2e1:bfd9:dd08:c7e4:5cfb:962c"
                 }
             ],
             "active_devices": [
                 {
-                    "device_id": "raspberry_pi",
-                    "run_command": "docker exec attacker nc -v -z -w1 fd71:666b:b2e1:bfd9:4d20:1cb6:fae7:6347 23",
+                    "device_id": 1,
+                    "run_command": "bash -lc 'sleep 8; echo 5 > /tmp/exp1_attacker_syn_sent; for i in $(seq 5); do docker exec attacker nc -z -w1 fd71:666b:b2e1:bfd9:dd08:c7e4:5cfb:962c 23 && echo OK; done | grep -c OK > /tmp/exp1_attacker_synack_received; echo 5 > /tmp/exp1_server_syn_sent; for i in $(seq 5); do docker exec server nc -z -w1 fd71:666b:b2e1:bfd9:dd08:c7e4:5cfb:962c 23 && echo OK; done | grep -c OK > /tmp/exp1_server_synack_received'",
                     "device_parameters": [],
                     "measurements": [
-                        {"name": "Meshguard.connection_attempts"}
+                        {"name": "Meshguard.telnet_block_test"}
                     ]
                 }
             ]
