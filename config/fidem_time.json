@@ -1,0 +1,134 @@
+{
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": "127.0.0.1",
+                "port": 22,
+                "username": "seminar",
+                "password": "seminar123"
+            }
+        },
+        {
+            "device_id": 2,
+            "connection": {
+                "type": "UART",
+                "path": "/dev/ttyUSB0",
+                "baudrate": 115200,
+                "input_command": "IN",
+                "output_command": "OUT",
+                "accept_command": "OK",
+                "cancel_command": "NOK",
+                "ready_signal": "READY",
+                "run_delay_s": 20
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "vanilla_dhcp",
+            "repetitions": 1,
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "program_path": "projects/fidem",
+                    "run_command": "python3 /tmp/program/fidem_controller_run.py --rounds 100 --log /var/lib/kea/fidem/log.txt --iface wlx00c0ca97d32f --kea-wrapper /home/seminar/seminar_project/FIDEM-1E4D/FIDEM-1E4D/kea_wrapper.py",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "FIDEM.controller_time"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "RUN",
+                    "device_parameters": [
+                        {"name": "MUD", "type": "string", "value": "0"}
+                    ],
+                    "measurements": [
+                        {"name": "FIDEM.esp32_time"}
+                    ]
+                }
+            ]
+        },
+        {
+            "test_id": "fidem_zkp",
+            "repetitions": 1,
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "program_path": "projects/fidem",
+                    "run_command": "python3 /tmp/program/fidem_controller_run.py --rounds 100 --log /var/lib/kea/fidem/log.txt --iface wlx00c0ca97d32f --kea-wrapper /home/seminar/seminar_project/FIDEM-1E4D/FIDEM-1E4D/kea_wrapper.py",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "FIDEM.controller_time"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "RUN",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "FIDEM.esp32_time"}
+                    ]
+                }
+            ]
+        },
+        {
+            "test_id": "x509_tls",
+            "repetitions": 1,
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "program_path": "projects/fidem",
+                    "run_command": "python3 /tmp/program/fidem_controller_run.py --rounds 100 --log /var/lib/kea/fidem/log.txt --iface wlx00c0ca97d32f --kea-wrapper /home/seminar/seminar_project/FIDEM-1E4D/FIDEM-1E4D/kea_wrapper.py",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "FIDEM.controller_time"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "RUN",
+                    "device_parameters": [
+                        {"name": "TLS",   "type": "string", "value": "1"},
+                        {"name": "FIDEM", "type": "string", "value": "0"}
+                    ],
+                    "measurements": [
+                        {"name": "FIDEM.esp32_time"}
+                    ]
+                }
+            ]
+        },
+        {
+            "test_id": "x509_http",
+            "repetitions": 1,
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "program_path": "projects/fidem",
+                    "run_command": "python3 /tmp/program/fidem_controller_run.py --rounds 100 --log /var/lib/kea/fidem/log.txt --iface wlx00c0ca97d32f --kea-wrapper /home/seminar/seminar_project/FIDEM-1E4D/FIDEM-1E4D/kea_wrapper.py",
+                    "device_parameters": [],
+                    "measurements": [
+                        {"name": "FIDEM.controller_time"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "RUN",
+                    "device_parameters": [
+                        {"name": "HTTP",  "type": "string", "value": "1"},
+                        {"name": "FIDEM", "type": "string", "value": "0"}
+                    ],
+                    "measurements": [
+                        {"name": "FIDEM.esp32_time"}
+                    ]
+                }
+            ]
+        }
+    ]
+}
