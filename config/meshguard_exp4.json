@@ -1,0 +1,44 @@
+{
+    "devices": [
+        {
+            "device_id": 1,
+            "connection": {
+                "type": "SSH",
+                "host": "192.168.0.248",
+                "port": 22,
+                "username": "georgi",
+                "password": "raspberrypi"
+            }
+        }
+    ],
+    "tests": [
+        {
+            "test_id": "exp4_scalability",
+            "repetitions": 1,
+            "experiment_modifiers": [],
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "echo \"n_devices,flow_count\" > /tmp/exp4_scalability; B=$(echo raspberrypi | sudo -S ovs-ofctl dump-flows br1 2>/dev/null | wc -l); echo \"0,$B\" >> /tmp/exp4_scalability; for i in $(seq 1 10); do IP=$(printf \"fd71:666b:b2e1:bfd9:dead:beef:0:%x\" $i); printf '{\"ipaddress\":\"%s\",\"mud-url\":\"%s\"}' \"$IP\" \"http://mudfileserver:3000/mud.json\" > /tmp/exp4_payload.json; curl -s -X POST http://192.168.0.33:5000/enroll -H \"Content-Type: application/json\" -d @/tmp/exp4_payload.json >/dev/null; sleep 7; C=$(echo raspberrypi | sudo -S ovs-ofctl dump-flows br1 2>/dev/null | wc -l); echo \"$i,$C\" >> /tmp/exp4_scalability; done",
+                    "device_parameters": [
+                        {
+                            "name": "experiment",
+                            "type": "string",
+                            "value": "exp4_scalability"
+                        }
+                    ],
+                    "measurements": [
+                        {
+                            "name": "Meshguard.scalability_test",
+                            "aces": 8,
+                            "ports": 3,
+                            "max_border_routers": 10,
+                            "linear_r2_min": 0.95
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -9,6 +9,18 @@
                 "username": "georgi",
                 "password": "raspberrypi"
             }
+        },
+        {
+            "device_id": 2,
+            "connection": {
+                "type": "UART",
+                "path": "/dev/ttyACM0",
+                "baudrate": 115200,
+                "input_command": "ot",
+                "output_command": "ot",
+                "accept_command": "Done",
+                "cancel_command": "Error"
+            }
         }
     ],
     "tests": [
@@ -20,19 +32,118 @@
                 {
                     "name": "child_ip",
                     "type": "string",
-                    "value": "fd71:666b:b2e1:bfd9:dd08:c7e4:5cfb:962c"
+                    "value": "fd71:666b:b2e1:bfd9:ddfa:c720:19cd:c0e3"
                 }
             ],
             "active_devices": [
                 {
                     "device_id": 1,
-                    "run_command": "bash -lc 'sleep 8; echo 5 > /tmp/exp1_attacker_syn_sent; for i in $(seq 5); do docker exec attacker nc -z -w1 fd71:666b:b2e1:bfd9:dd08:c7e4:5cfb:962c 23 && echo OK; done | grep -c OK > /tmp/exp1_attacker_synack_received; echo 5 > /tmp/exp1_server_syn_sent; for i in $(seq 5); do docker exec server nc -z -w1 fd71:666b:b2e1:bfd9:dd08:c7e4:5cfb:962c 23 && echo OK; done | grep -c OK > /tmp/exp1_server_synack_received'",
+                    "run_command": "bash -lc 'sleep 8; echo 5 > /tmp/exp1_attacker_syn_sent; for i in $(seq 5); do docker exec attacker nc -z -w1 fd71:666b:b2e1:bfd9:ddfa:c720:19cd:c0e3 23 && echo OK; done | grep -c OK > /tmp/exp1_attacker_synack_received; echo 5 > /tmp/exp1_server_syn_sent; for i in $(seq 5); do docker exec server nc -z -w1 fd71:666b:b2e1:bfd9:ddfa:c720:19cd:c0e3 23 && echo OK; done | grep -c OK > /tmp/exp1_server_synack_received'",
                     "device_parameters": [],
                     "measurements": [
                         {"name": "Meshguard.telnet_block_test"}
                     ]
                 }
             ]
-        } 
+        },
+        {
+            "test_id": "exp3_latency_baseline",
+            "repetitions": 1,
+            "experiment_modifiers": [],
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "echo raspberrypi | sudo -S ovs-ofctl dump-flows br1 2>/dev/null | wc -l > /tmp/exp3_flow_count",
+                    "device_parameters": [
+                        {"name": "scenario", "type": "string", "value": "baseline"}
+                    ],
+                    "measurements": [
+                        {"name": "Meshguard.switch_flow_count"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "ot state\r",
+                    "device_parameters": [],
+                    "measurements": [
+                        {
+                            "name": "Meshguard.latency_overhead_test",
+                            "scenario": "baseline",
+                            "target_ip": "AUTO_LEADER",
+                            "count": 100,
+                            "interval": 0.05,
+                            "ping_size": 8
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "test_id": "exp3_latency_scenario_1",
+            "repetitions": 1,
+            "experiment_modifiers": [],
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "echo raspberrypi | sudo -S ovs-ofctl dump-flows br1 2>/dev/null | wc -l > /tmp/exp3_flow_count",
+                    "device_parameters": [
+                        {"name": "scenario", "type": "string", "value": "scenario_1"}
+                    ],
+                    "measurements": [
+                        {"name": "Meshguard.switch_flow_count"}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "ot state\r",
+                    "device_parameters": [],
+                    "measurements": [
+                        {
+                            "name": "Meshguard.latency_overhead_test",
+                            "scenario": "scenario_1",
+                            "target_ip": "fd99:aaaa:bbbb:100::2",
+                            "count": 100,
+                            "interval": 0.05,
+                            "ping_size": 8
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "test_id": "exp3_latency_scenario_3",
+            "repetitions": 1,
+            "experiment_modifiers": [],
+            "global_parameters": [],
+            "active_devices": [
+                {
+                    "device_id": 1,
+                    "run_command": "echo raspberrypi | sudo -S ovs-ofctl dump-flows br1 2>/dev/null | wc -l > /tmp/exp3_flow_count",
+                    "device_parameters": [
+                        {"name": "scenario", "type": "string", "value": "scenario_3"}
+                    ],
+                    "measurements": [
+                        {"name": "Meshguard.switch_flow_count", "scenario": "scenario_3", "expect_flow_min": 200, "expect_flow_max": 450}
+                    ]
+                },
+                {
+                    "device_id": 2,
+                    "run_command": "ot state\r",
+                    "device_parameters": [],
+                    "measurements": [
+                        {
+                            "name": "Meshguard.latency_overhead_test",
+                            "scenario": "scenario_3",
+                            "target_ip": "fd99:aaaa:bbbb:200::2",
+                            "count": 100,
+                            "interval": 0.05,
+                            "ping_size": 8
+                        }
+                    ]
+                }
+            ]
+        }
     ]
 }
