@@ -16,3 +16,18 @@
 	path = projects/pico/energy
 	url = git@gitlab.tue.nl:security_cluster/attsim/pico-contiki-ng-client.git
 	branch = energy_automation
+[submodule "projects/meshguard/faucet-config"]
+	path = projects/meshguard/faucet-config
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/meshguard-faucet-config.git
+[submodule "projects/meshguard/ot-br-posix"]
+	path = projects/meshguard/ot-br-posix
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/mesh-guard-ot-br-posix.git
+[submodule "projects/meshguard/openthread"]
+	path = projects/meshguard/openthread
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/mesh-guard-openthread.git
+[submodule "projects/meshguard/mud-manager"]
+	path = projects/meshguard/mud-manager
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/mesh-guard-mud-manager.git
+[submodule "projects/meshguard/faucet"]
+	path = projects/meshguard/faucet
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/mesh-guard-faucet.git
