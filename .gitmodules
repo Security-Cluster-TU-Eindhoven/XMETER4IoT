@@ -31,3 +31,6 @@
 [submodule "projects/meshguard/faucet"]
 	path = projects/meshguard/faucet
 	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/mesh-guard-faucet.git
+[submodule "projects/fidem/fidem"]
+	path = projects/fidem/fidem
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/fidem.git
