@@ -1,6 +1,6 @@
 # MeshGuard
 
-Runs the four experiments from the MeshGuard paper through XMETER4IoT. The testbed itself is MeshGuard's own proof-of-concept (single border router); we only add the measurement classes and the JSON configs, no framework changes.
+Runs the four experiments from the [MeshGuard paper](https://arxiv.org/abs/2605.31326) through XMETER4IoT. The testbed itself is MeshGuard's own proof-of-concept (single border router); we only add the measurement classes and the JSON configs, no framework changes.
 
 The measurement code lives in `src/modules/application/meshguard.py` (registered in `src/create_measurement.py`); the configs are in `config/`. This README is about running them.
 
