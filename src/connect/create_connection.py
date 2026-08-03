@@ -1,10 +1,4 @@
-from .ssh import ConnectSSH
-from .uart import ConnectUART
-
-connection_types = {
-    "ssh": ConnectSSH,
-    "uart": ConnectUART,
-}
+from ..registries import connection_types
 
 def create_connection(config, device_id):
     class_name = config["type"].lower()

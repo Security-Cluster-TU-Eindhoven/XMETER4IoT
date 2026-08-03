@@ -2,8 +2,9 @@ import os
 
 from ...measurement import Measurement
 from ...input.input_function import InputFunction
+from ...decorators import register_input_function, register_measurement
 
-
+@register_input_function("ExampleApp.generate_inputs")
 class GenerateMessages(InputFunction):
     """Generates sample message files for testing."""
     
@@ -33,6 +34,7 @@ class GenerateMessages(InputFunction):
 
         return inputs
 
+@register_measurement("ExampleApp.time_measurement")
 class MeasureTime(Measurement):
     def __init__(self, config, device_id, experiment_id):
         super().__init__(config, device_id, experiment_id)

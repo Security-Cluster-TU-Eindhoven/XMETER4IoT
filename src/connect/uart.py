@@ -1,7 +1,9 @@
 from .connect import Connect
+from ..decorators import register_connection
 from serial import Serial
 import time
 
+@register_connection("uart")
 class ConnectUART(Connect):
     def __init__(self, config, device_id):
         super().__init__(device_id)

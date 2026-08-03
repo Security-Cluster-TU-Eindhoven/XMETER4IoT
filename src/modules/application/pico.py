@@ -1,6 +1,8 @@
 from ...measurement import Measurement
 from ...experiment_modifier import ExperimentModifier
+from ...decorators import register_measurement, register_experiment_modifier
 
+@register_measurement("PICO.client")
 class MeasureClient(Measurement):
     def __init__(self, config, device_id, experiment_id):
         super().__init__(config, device_id, experiment_id)
@@ -88,6 +90,7 @@ class MeasureClient(Measurement):
         output['output'] = client_data
         return output
     
+@register_measurement("PICO.ap_time")
 class MeasureAP(Measurement):
     def __init__(self, config, device_id, experiment_id):
         super().__init__(config, device_id, experiment_id)
@@ -184,6 +187,7 @@ class MeasureServer(Measurement):
             }
         return output
     
+@register_experiment_modifier("PICO.generate_inputs")
 class GenerateInputs(ExperimentModifier):
     """
     Generates input files (graph, policy, settings) for PICO experiments.

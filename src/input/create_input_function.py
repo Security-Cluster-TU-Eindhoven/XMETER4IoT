@@ -1,8 +1,4 @@
-from ..modules.application.example_app import GenerateMessages as example_app_generate_messages
-
-input_functions = {
-    "ExampleApp.generate_inputs": example_app_generate_messages,
-}
+from ..registries import input_functions
 
 def create_input_function(generator_name, input_path):
     """

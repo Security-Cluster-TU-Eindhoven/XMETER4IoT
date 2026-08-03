@@ -1,6 +1,7 @@
 from ...measurement import Measurement
 from ...input.input_function import InputFunction
 from ...experiment_modifier import ExperimentModifier
+from ...decorators import register_measurement, register_experiment_modifier
 from random import choice, randint, getrandbits
 from pathlib import Path
 
@@ -190,7 +191,7 @@ class GeneratePolicies(InputFunction):
 
 
 
-
+@register_experiment_modifier("DAAS.generate_policies")
 class PolicyModifier(ExperimentModifier):
     """
     Synchronizes the server address input across all client devices.
@@ -257,9 +258,7 @@ class PolicyModifier(ExperimentModifier):
        
         return experiment
 
-
-
-
+@register_measurement("daas.server_time")
 class MeasureServer(Measurement):
    
     def prepare(self):
@@ -291,6 +290,7 @@ class MeasureServer(Measurement):
         results = self._config.copy()
         return results
 
+@register_measurement("daas.client_time")
 class MeasureClient(Measurement):
     def prepare(self):
         # Enable the measurement of server time by setting a config option.

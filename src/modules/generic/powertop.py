@@ -1,7 +1,9 @@
 import csv
 
 from ...measurement import Measurement
+from ...decorators import register_measurement
 
+@register_measurement("powertop")
 class PowerTopMeasurement(Measurement):
     def __init__(self, config, device_id, experiment_id):
         super().__init__(config, device_id, experiment_id)

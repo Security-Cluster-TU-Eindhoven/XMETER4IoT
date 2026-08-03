@@ -1,4 +1,5 @@
 from ...measurement import Measurement
+from ...decorators import register_measurement
 
 def generate_messages(input_path):
     # Note: normally it would make sense to generate these message dynamically.
@@ -25,6 +26,7 @@ def generate_messages(input_path):
 
     return inputs
 
+@register_measurement("epptm.server_time")
 class MeasureServer(Measurement):
     def prepare(self):
         # Enable the measurement of server time by setting a config option.
@@ -75,6 +77,7 @@ class MeasureServer(Measurement):
         results["time_csv_file"] = output_path + "/server.time.measurement.csv"
         return results
 
+@register_measurement("epptm.client_time")
 class MeasureClient(Measurement):
     def prepare(self):
         # Enable the measurement of server time by setting a config option.

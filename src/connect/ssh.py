@@ -1,10 +1,11 @@
 from .connect import Connect
-
+from ..decorators import register_connection
 from paramiko import SSHClient, AutoAddPolicy
 from scp import SCPClient
 import shlex
 import os
 
+@register_connection("ssh")
 class ConnectSSH(Connect):
     def __init__(self, config, device_id):
         super().__init__(device_id)

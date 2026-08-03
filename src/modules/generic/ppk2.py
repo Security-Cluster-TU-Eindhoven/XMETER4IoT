@@ -2,7 +2,9 @@ from ...measurement import Measurement
 from ppk2_api.ppk2_api import PPK2_MP, PPK2_Command
 import threading
 import time
+from ...decorators import register_measurement
 
+@register_measurement("ppk2")
 class PPK2Measurement(Measurement):
     def __init__(self, config, device_id, experiment_id):
         super().__init__(config, device_id, experiment_id)
