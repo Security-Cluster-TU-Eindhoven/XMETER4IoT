@@ -8,10 +8,10 @@
 	branch = main
 [submodule "projects/ePPTM/time"]
 	path = projects/ePPTM/time
-	url = https://github.com/DominikRoy/ePPTM
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/e-pptm.git
 [submodule "projects/ePPTM/power"]
 	path = projects/ePPTM/power
-	url = https://github.com/DominikRoy/ePPTM
+	url = git@gitlab.tue.nl:security_cluster/xmeter-projects/e-pptm.git
 [submodule "projects/pico/energy"]
 	path = projects/pico/energy
 	url = git@gitlab.tue.nl:security_cluster/attsim/pico-contiki-ng-client.git
