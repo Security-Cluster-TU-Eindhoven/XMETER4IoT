@@ -35,7 +35,7 @@
     ],
     "tests": [
         {
-            "test_id": "depth_test",
+            "test_id": "test",
             "repetitions": 1,
             "experiment_modifiers": ["PICO.generate_applicable_inputs"],
             "global_parameters": [
