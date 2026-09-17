@@ -39,56 +39,68 @@ class MeasureClient(Measurement):
         if not (hasattr(self, '_data_risk') and hasattr(self, '_data_layer') and hasattr(self, '_data_immediate')):
             return self._config.copy()
         
-        imm_attribute_values = []
-        parts = self._data_immediate.split('|')[1:]  # Skip the initial part
-        for part in parts:
-            key, value = part.split(',')
-            imm_attribute_values.append({"key": key, "value": int(value)})
+        try:
+            imm_attribute_values = []
+            parts = self._data_immediate.split('|')[1:]  # Skip the initial part
+            for part in parts:
+                key, value = part.split(';')
+                imm_attribute_values.append({"key": key, "value": int(value)})
 
-        risk_attribute_values = []
-        parts = self._data_risk.split('|')[1:]  # Skip the initial part
-        for part in parts:
-            key, value = part.split(',')
-            risk_attribute_values.append({"key": key, "value": int(value)})
+            risk_attribute_values = []
+            parts = self._data_risk.split('|')[1:]  # Skip the initial part
+            for part in parts:
+                key, value = part.split(';')
+                risk_attribute_values.append({"key": key, "value": int(value)})
 
-        layer_attribute_values = []
-        parts = self._data_layer.split('|')[1:]  # Skip the initial part
-        for part in parts:
-            key, value = part.split(',')
-            layer_attribute_values.append({"key": key, "value": int(value)})
+            layer_attribute_values = []
+            parts = self._data_layer.split('|')[1:]  # Skip the initial part
+            for part in parts:
+                key, value = part.split(';')
+                layer_attribute_values.append({"key": key, "value": int(value)})
 
-        client_data = {
-            "setup_time_ticks":             self._time_setup.strip(),
-            "ticks_per_second_zoul":        128,
-            "immediate": {
-                "exec_time_ticks":          self._data_immediate.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent":           self._data_immediate.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received":   self._data_immediate.split(';i:')[1].split(';')[0].strip(),
-                "final_decision":           "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].split(';')[0].strip(),
-                "attribute_values":         imm_attribute_values
-            },
-            "risk": {
-                "exec_time_ticks":          self._data_risk.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent":           self._data_risk.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received":   self._data_risk.split(';i:')[1].split(';')[0].strip(),
-                "final_decision":           "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_risk.split(';r:')[1].split(';')[0].strip(),
-                "attribute_values":         risk_attribute_values
-            },
-            "layer": {
-                "exec_time_ticks":          self._data_layer.split(';t:')[1].split(';')[0].strip(),
-                "nr_tokens_sent":           self._data_layer.split(';d:')[1].split(';')[0].strip(),
-                "nr_judgements_received":   self._data_layer.split(';i:')[1].strip(),
-                "final_decision":           "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
-                "greatest_disclosure_risk": self._data_layer.split(';r:')[1].strip(),
-                "attribute_values":         layer_attribute_values
+            client_data = {
+                "setup_time_ticks":             self._time_setup.strip(),
+                "ticks_per_second_zoul":        128,
+                "immediate": {
+                    "exec_time_ticks":          self._data_immediate.split(';t:')[1].split(';')[0].strip(),
+                    "nr_tokens_sent":           self._data_immediate.split(';d:')[1].split(';')[0].strip(),
+                    "nr_judgements_received":   self._data_immediate.split(';i:')[1].split(';')[0].strip(),
+                    "final_decision":           "deny" if self._data_immediate.split(';j:')[1].strip() == 0 else "permit",
+                    "greatest_disclosure_risk": self._data_immediate.split(';r:')[1].split(';')[0].strip(),
+                    "attribute_values":         imm_attribute_values
+                },
+                "risk": {
+                    "exec_time_ticks":          self._data_risk.split(';t:')[1].split(';')[0].strip(),
+                    "nr_tokens_sent":           self._data_risk.split(';d:')[1].split(';')[0].strip(),
+                    "nr_judgements_received":   self._data_risk.split(';i:')[1].split(';')[0].strip(),
+                    "final_decision":           "deny" if self._data_risk.split(';j:')[1].strip() == 0 else "permit",
+                    "greatest_disclosure_risk": self._data_risk.split(';r:')[1].split(';')[0].strip(),
+                    "attribute_values":         risk_attribute_values
+                },
+                "layer": {
+                    "exec_time_ticks":          self._data_layer.split(';t:')[1].split(';')[0].strip(),
+                    "nr_tokens_sent":           self._data_layer.split(';d:')[1].split(';')[0].strip(),
+                    "nr_judgements_received":   self._data_layer.split(';i:')[1].strip(),
+                    "final_decision":           "deny" if self._data_layer.split(';j:')[1].strip() == 0 else "permit",
+                    "greatest_disclosure_risk": self._data_layer.split(';r:')[1].strip(),
+                    "attribute_values":         layer_attribute_values
+                }
             }
-        }
 
-        output = self._config.copy()
-        output['output'] = client_data
-        return output
+            output = self._config.copy()
+            output['output'] = client_data
+            return output
+        except Exception as e:
+            print(f"Error processing PICO output: {e}")
+            output = self._config.copy()
+            output['output'] = {
+                "raw_immediate": self._data_immediate,
+                "raw_risk": self._data_risk,
+                "raw_layer": self._data_layer,
+                "raw_setup": self._time_setup,
+                "error": str(e)
+            }
+            return output
     
 @register_measurement("PICO.ap_time")
 class MeasureAP(Measurement):
@@ -325,4 +337,116 @@ class GenerateInputs(ExperimentModifier):
                     "file": True
                 })
         
+        return experiment
+
+
+class GenerateApplicableInputs(GenerateInputs):
+    """
+    Generates PICO input files where every policy targets the client's exact
+    attribute values or a more general ancestor node in the attribute tree.
+
+    This is identical to GenerateInputs except that it passes ``--all_applicable 1``
+    to graph_gen.py, ensuring all generated policies are guaranteed to match the
+    client's token (the policy either names the client's leaf value directly, or
+    a more general ancestor, so the token always satisfies the policy condition).
+    """
+
+    def modify(self, experiment, test_suite_name):
+        import subprocess
+        import string
+        import random
+        from pathlib import Path
+
+        test_id = experiment.get("test_id", "unknown")
+        experiment_id = experiment.get("experiment_id", 0)
+
+        depth = None
+        nr_of_attributes = None
+
+        for device in experiment["devices"]:
+            for input_param in device.get("inputs", []):
+                if input_param["name"] == "depth":
+                    depth = input_param["value"]
+                elif input_param["name"] == "nr_of_attributes":
+                    nr_of_attributes = input_param["value"]
+
+        if depth is None or nr_of_attributes is None:
+            print("Warning: Missing required parameters (depth, nr_of_attributes) for PICO applicable input generation")
+            return experiment
+
+        file_name = f"d{depth}_a{nr_of_attributes}_exp{experiment_id}"
+        base_dir = Path(f"files/{test_suite_name}/inputs/{test_id}/exp_{experiment_id}")
+        base_dir.mkdir(parents=True, exist_ok=True)
+
+        attributes = sorted(list(string.ascii_lowercase[:nr_of_attributes]))
+        random_values = [random.uniform(0.6, 1.0) for _ in range(nr_of_attributes)]
+
+        script_path = Path("projects/pico/server/prepare/graph_gen.py")
+
+        cmd = [
+            "python3",
+            str(script_path),
+            "-a", *attributes,
+            "-b", *["2"] * nr_of_attributes,
+            "-d", *[str(depth)] * nr_of_attributes,
+            "-r", *[format(v, '.1f') for v in random_values],
+            "-f", file_name,
+            "-tj", "mix",
+            "-pj", "pov",
+            "-aa", "1",
+            "-o", str(base_dir) + "/"
+        ]
+
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            if result.stdout:
+                print(f"Graph generation output: {result.stdout}")
+        except subprocess.CalledProcessError as e:
+            print(f"Error generating PICO applicable input files: {e}")
+            print(f"stderr: {e.stderr}")
+            return experiment
+        except Exception as e:
+            print(f"Unexpected error calling graph_gen.py: {e}")
+            return experiment
+
+        dev_1_dir = base_dir.joinpath("dev_1")
+        dev_2_dir = base_dir.joinpath("dev_2")
+
+        graph_file_1 = str(dev_1_dir.joinpath(f"{file_name}_graph.json"))
+        settings_file = str(dev_1_dir.joinpath(f"{file_name}_settings.toml"))
+        graph_file_2 = str(dev_2_dir.joinpath(f"{file_name}_graph.json"))
+        policy_file = str(dev_2_dir.joinpath(f"{file_name}_policy.txt"))
+
+        for device in experiment["devices"]:
+            if device["device_id"] == 1:  # AP
+                if "inputs" not in device:
+                    device["inputs"] = []
+                device["inputs"].append({
+                    "name": "graph",
+                    "type": "string",
+                    "value": graph_file_1,
+                    "file": True
+                })
+                device["inputs"].append({
+                    "name": "settings",
+                    "type": "string",
+                    "value": settings_file,
+                    "file": True
+                })
+            elif device["device_id"] == 2:  # Server
+                if "inputs" not in device:
+                    device["inputs"] = []
+                device["inputs"].append({
+                    "name": "graph",
+                    "type": "string",
+                    "value": graph_file_2,
+                    "file": True
+                })
+                device["inputs"].append({
+                    "name": "policy",
+                    "type": "string",
+                    "value": policy_file,
+                    "file": True
+                })
+
         return experiment
