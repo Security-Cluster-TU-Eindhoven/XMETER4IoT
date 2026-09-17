@@ -96,4 +96,5 @@ Also take a look at the projects that have already been integrated with XMETER4I
 ## Citation
 
 If you use this framework in your research, please cite:
-[Add citation information when published]
+
+> J. J. Olthuis, D. R. George, S. Sciancalepore, N. Zannone. XMETER4IoT: Automated Protocol Evaluation Framework for Real-World IoT Systems, in: World Forum on Internet of Things (WF-IoT), IEEE, 2026.
